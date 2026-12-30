@@ -203,6 +203,9 @@
                 <button type="button" data-goto="analisis" class="goto-btn px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
                   <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Simulasi Target
                 </button>
+                <button type="button" class="print-report-btn px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Nilai
+                </button>
               </div>
             </div>
           </div>
@@ -379,6 +382,9 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" class="print-report-btn px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold flex items-center gap-1.5 transition-colors">
+            <i data-lucide="printer" class="w-4 h-4"></i> Cetak Laporan
+          </button>
           <button id="openAddSubjectModalBtn" type="button" class="px-3.5 py-2 rounded-xl accent-btn text-white text-xs font-bold flex items-center gap-1.5">
             <i data-lucide="plus-circle" class="w-4 h-4"></i> Tambah Mapel
           </button>
@@ -994,6 +1000,6 @@ create policy "Allow anon read/write fathur_life_os"
   <div id="toastContainer" class="fixed bottom-20 right-4 z-50 space-y-2 pointer-events-none"></div>
 
   <!-- Modular ES Entry Point -->
-  <script type="module" src="./js/main.js?v=2.5"></script>
+  <script type="module" src="./js/main.js?v=2.6"></script>
 </body>
 </html>

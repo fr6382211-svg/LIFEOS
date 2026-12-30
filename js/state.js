@@ -54,6 +54,9 @@ export function loadState() {
       state.tka = Array.isArray(parsed.tka) && parsed.tka.length ? parsed.tka : clone(DEFAULT_TKA);
       state.goals = Array.isArray(parsed.goals) ? parsed.goals : clone(DEFAULT_GOALS);
       state.settings = Object.assign({}, state.settings, parsed.settings || {});
+      if (Array.isArray(parsed.aiChat) && parsed.aiChat.length) {
+        state.ui.aiChat = parsed.aiChat;
+      }
       if (!state.settings.aiModelCustom && (state.settings.aiModel === 'claude-sonnet-5' || state.settings.aiModel === 'deepseek-v4-flash')) {
         state.settings.aiModel = APP_CONFIG.defaultAiModel;
       }
@@ -77,7 +80,8 @@ export function saveState() {
         grades: state.grades,
         tka: state.tka,
         goals: state.goals,
-        settings: state.settings
+        settings: state.settings,
+        aiChat: state.ui.aiChat
       })
     );
   } catch (e) {

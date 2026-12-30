@@ -16,9 +16,10 @@ import {
 import { renderDashboard, initDashboardListeners } from './views/dashboard.js';
 import { renderRapor, initRaporListeners } from './views/rapor.js';
 import { renderAnalisis, initAnalisisListeners } from './views/analisis.js';
-import { renderAdvisor, initAdvisorListeners } from './views/advisor.js?v=2.5';
+import { renderAdvisor, initAdvisorListeners } from './views/advisor.js?v=2.6';
 import { renderRoadmap, initRoadmapListeners } from './views/roadmap.js';
-import { renderSupabaseView, initSupabaseListeners, pushToSupabase } from './views/supabase.js';
+import { renderSupabaseView, initSupabaseListeners, pushToSupabase } from './views/supabase.js?v=2.6';
+import { printAcademicReport } from './print.js?v=2.6';
 
 export function renderAll() {
   const banner = document.getElementById('sampleBanner');
@@ -64,6 +65,11 @@ function initGlobalListeners() {
   document.getElementById('mobileMenuBtn').addEventListener('click', openMobileDrawer);
   document.getElementById('closeMobileMenuBtn').addEventListener('click', closeMobileDrawer);
   document.getElementById('mobileDrawerOverlay').addEventListener('click', closeMobileDrawer);
+
+  // Print Academic Report buttons
+  document.querySelectorAll('.print-report-btn').forEach((btn) => {
+    btn.addEventListener('click', () => printAcademicReport());
+  });
 
   // Theme Switcher
   document.querySelectorAll('.theme-dot').forEach((dot) => {

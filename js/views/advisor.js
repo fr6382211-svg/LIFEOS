@@ -335,6 +335,7 @@ export async function sendAiMessage(userText) {
   if (!text || state.ui.aiLoading) return;
   state.ui.aiChat.push({ role: 'user', text });
   state.ui.aiLoading = true;
+  saveState();
   renderAiChatMessages();
 
   const key = getLocalAiKey().trim();
@@ -345,6 +346,7 @@ export async function sendAiMessage(userText) {
     setTimeout(() => {
       state.ui.aiChat.push({ role: 'assistant', text: buildLocalFallbackReply(text) });
       state.ui.aiLoading = false;
+      saveState();
       renderAiChatMessages();
     }, 350);
     return;
@@ -392,6 +394,7 @@ export async function sendAiMessage(userText) {
     });
   } finally {
     state.ui.aiLoading = false;
+    saveState();
     renderAiChatMessages();
   }
 }
@@ -437,6 +440,7 @@ export function initAdvisorListeners() {
     state.ui.aiChat = [
       { role: 'assistant', text: 'Riwayat chat dibersihkan. Silakan tanya strategi jurusan, SNBP, rapor, atau TKA!' }
     ];
+    saveState();
     renderAiChatMessages();
   });
 }

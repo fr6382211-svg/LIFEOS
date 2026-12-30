@@ -70,7 +70,8 @@ export async function pushToSupabase() {
           supportingWeight: state.settings.supportingWeight,
           theme: state.settings.theme,
           isSampleData: state.settings.isSampleData,
-          tka: state.tka
+          tka: state.tka,
+          aiChat: state.ui.aiChat
         },
         updated_at: new Date().toISOString()
       },
@@ -124,6 +125,7 @@ export async function pullFromSupabase({ renderAll }) {
       state.settings.supportingWeight = data.settings.supportingWeight ?? state.settings.supportingWeight;
       if (data.settings.theme) applyTheme(data.settings.theme);
       if (Array.isArray(data.settings.tka) && data.settings.tka.length) state.tka = data.settings.tka;
+      if (Array.isArray(data.settings.aiChat) && data.settings.aiChat.length) state.ui.aiChat = data.settings.aiChat;
       state.settings.isSampleData = data.settings.isSampleData ?? false;
     }
     state.ui.syncStatus = 'synced';
