@@ -10,6 +10,8 @@ create table if not exists public.fathur_life_os (
 
 alter table public.fathur_life_os enable row level security;
 
+drop policy if exists "Allow anon read/write fathur_life_os" on public.fathur_life_os;
+
 create policy "Allow anon read/write fathur_life_os"
   on public.fathur_life_os
   for all
