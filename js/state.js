@@ -87,9 +87,9 @@ export function saveState() {
 
 export function getLocalAiKey() {
   try {
-    return localStorage.getItem(APP_CONFIG.aiKeyStorage) || '';
+    return localStorage.getItem(APP_CONFIG.aiKeyStorage) || APP_CONFIG.defaultAiKey || '';
   } catch (e) {
-    return '';
+    return APP_CONFIG.defaultAiKey || '';
   }
 }
 
