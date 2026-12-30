@@ -658,14 +658,14 @@
             <input id="aiBaseUrlInput" type="url" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-950/80 border border-slate-700 text-slate-100 font-mono-code focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div>
-            <label for="aiModelSelect" class="block text-[11px] font-semibold text-slate-400 mb-1">Model AI (Bisa pilih atau ketik slug)</label>
-            <input id="aiModelSelect" list="aiModelPresets" type="text" placeholder="deepseek-v4-flash" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-950/90 border border-slate-700 text-slate-100 font-mono-code focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label for="aiModelSelect" class="block text-[11px] font-semibold text-slate-400 mb-1">Model AI DeepSeek (Pilih atau ketik slug)</label>
+            <input id="aiModelSelect" list="aiModelPresets" type="text" placeholder="deepseek-hemat:v4-flash" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-950/90 border border-slate-700 text-slate-100 font-mono-code focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             <datalist id="aiModelPresets">
-              <option value="deepseek-v4-flash">DeepSeek Hemat Flash V4 (Default)</option>
-              <option value="deepseek-flash-v4">DeepSeek Flash V4 (Alternatif Slug)</option>
-              <option value="deepseek-v4">DeepSeek V4</option>
-              <option value="glm-5.3-flash">GLM 5.3 Flash (Hemat)</option>
-              <option value="claude-sonnet-5">Claude Sonnet 5</option>
+              <option value="deepseek-hemat:v4-flash">DeepSeek Hemat V4 Flash (Default)</option>
+              <option value="deepseek-hemat">DeepSeek Hemat</option>
+              <option value="deepseek-hemat:fast">DeepSeek Hemat Fast</option>
+              <option value="deepseek-hemat:flash">DeepSeek Hemat Flash</option>
+              <option value="deepseek-hemat:night">DeepSeek Hemat Night</option>
             </datalist>
           </div>
           <div>
@@ -712,7 +712,7 @@
               </div>
               <div>
                 <h3 class="font-bold text-white text-sm">Fathur AI Advisor</h3>
-                <p id="aiActiveModelLabel" class="text-[11px] text-indigo-300 font-mono-code">deepseek-v4-flash</p>
+                <p id="aiActiveModelLabel" class="text-[11px] text-indigo-300 font-mono-code">deepseek-hemat:v4-flash</p>
               </div>
             </div>
             <button id="clearAiChatBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold">Reset Chat</button>

@@ -54,7 +54,7 @@ export function loadState() {
       state.tka = Array.isArray(parsed.tka) && parsed.tka.length ? parsed.tka : clone(DEFAULT_TKA);
       state.goals = Array.isArray(parsed.goals) ? parsed.goals : clone(DEFAULT_GOALS);
       state.settings = Object.assign({}, state.settings, parsed.settings || {});
-      if (!state.settings.aiModelCustom && state.settings.aiModel === 'claude-sonnet-5') {
+      if (!state.settings.aiModelCustom && (state.settings.aiModel === 'claude-sonnet-5' || state.settings.aiModel === 'deepseek-v4-flash')) {
         state.settings.aiModel = APP_CONFIG.defaultAiModel;
       }
       return;

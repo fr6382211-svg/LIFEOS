@@ -16,7 +16,7 @@ export default async function handler(req, res) {
   }
 
   const baseUrl = (process.env.AI_BASE_URL || 'https://tokenai.lingkarmaya.id').replace(/\/+$/, '');
-  const defaultModel = process.env.AI_MODEL || 'deepseek-v4-flash';
+  const defaultModel = process.env.AI_MODEL || 'deepseek-hemat:v4-flash';
 
   try {
     const { model, system, messages, max_tokens } = req.body || {};

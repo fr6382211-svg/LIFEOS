@@ -12,5 +12,5 @@ export const APP_CONFIG = {
   defaultSupabaseUrl: env.SUPABASE_URL || '',
   defaultSupabaseKey: env.SUPABASE_PUBLISHABLE_KEY || '',
   defaultAiBaseUrl: env.AI_BASE_URL || 'https://tokenai.lingkarmaya.id',
-  defaultAiModel: env.AI_MODEL || 'deepseek-v4-flash'
+  defaultAiModel: env.AI_MODEL || 'deepseek-hemat:v4-flash'
 };
