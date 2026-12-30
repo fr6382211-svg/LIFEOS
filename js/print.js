@@ -131,8 +131,32 @@ export function printAcademicReport() {
     )
     .join('');
 
+  const userRefScore = m.weightedIndex ?? m.overallAvg ?? 0;
+
+  const parseMinRapor = (rangeStr) => {
+    const match = String(rangeStr || '').match(/(\d+(?:\.\d+)?)/);
+    return match ? Number(match[1]) : 90;
+  };
+
+  const chanceBadge = (rangeStr) => {
+    if (!userRefScore) return '<span class="pill pill-muted">—</span>';
+    const minReq = parseMinRapor(rangeStr);
+    const gap = userRefScore - minReq;
+    if (gap >= 0) return '<span class="pill pill-emerald">Peluang Tinggi</span>';
+    if (gap >= -2.0) return '<span class="pill pill-amber">Kompetitif</span>';
+    return '<span class="pill pill-rose">Sangat Ketat</span>';
+  };
+
+  const sortByFit = (list) =>
+    [...list].sort((a, b) => {
+      const gapA = userRefScore - parseMinRapor(a.rapor);
+      const gapB = userRefScore - parseMinRapor(b.rapor);
+      // Prioritaskan kampus yang paling realistis/sesuai nilai user terlebih dahulu
+      return gapB - gapA;
+    });
+
   const renderCampusRows = (list) =>
-    list
+    sortByFit(list)
       .map(
         (c, i) => `
       <tr>
@@ -143,6 +167,7 @@ export function printAcademicReport() {
         <td class="center"><span class="pill pill-indigo mono">${escapeHtml(c.rasio)}</span></td>
         <td class="center mono"><strong>${escapeHtml(c.rapor)}</strong></td>
         <td class="center mono muted">${escapeHtml(c.utbk)}</td>
+        <td class="center">${chanceBadge(c.rapor)}</td>
       </tr>`
       )
       .join('');
@@ -544,20 +569,22 @@ export function printAcademicReport() {
 
     <div class="sec-head" style="break-before: page;">
       <span class="sec-num">5</span>
-      <h2 class="sec-title">Top 10 Kampus Negeri (PTN) — ${escapeHtml(campusBench.label)}</h2>
+      <h2 class="sec-title">Top 10 Kampus Negeri (PTN) Sesuai Nilaimu — ${escapeHtml(campusBench.label)}</h2>
       <div class="sec-line"></div>
     </div>
+    <p class="muted" style="margin: -4px 2px 8px; color: #334155;">Diurutkan dari peluang paling sesuai dengan nilaimu saat ini (<strong>Rata-rata Rapor ${fmt(m.overallAvg)}</strong> · <strong>Indeks SNBP ${fmt(m.weightedIndex)}</strong>).</p>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th class="center">No</th>
             <th>Perguruan Tinggi Negeri (PTN)</th>
-            <th class="center">Daya Tampung</th>
+            <th class="center">Tampung</th>
             <th class="center">Peminat</th>
-            <th class="center">Peminat : Tampung</th>
-            <th class="center">Est. Rapor SNBP</th>
+            <th class="center">Rasio</th>
+            <th class="center">Est. Rapor</th>
             <th class="center">Est. UTBK</th>
+            <th class="center">Peluangmu</th>
           </tr>
         </thead>
         <tbody>${ptnRows}</tbody>
@@ -566,7 +593,7 @@ export function printAcademicReport() {
 
     <div class="sec-head">
       <span class="sec-num">6</span>
-      <h2 class="sec-title">Top 10 Kampus Swasta (PTS) — ${escapeHtml(campusBench.label)}</h2>
+      <h2 class="sec-title">Top 10 Kampus Swasta (PTS) Sesuai Nilaimu — ${escapeHtml(campusBench.label)}</h2>
       <div class="sec-line"></div>
     </div>
     <div class="table-wrap">
@@ -575,11 +602,12 @@ export function printAcademicReport() {
           <tr>
             <th class="center">No</th>
             <th>Perguruan Tinggi Swasta (PTS)</th>
-            <th class="center">Est. Kuota</th>
-            <th class="center">Est. Peminat</th>
-            <th class="center">Peminat : Kuota</th>
-            <th class="center">Est. Rapor Diterima</th>
+            <th class="center">Kuota</th>
+            <th class="center">Peminat</th>
+            <th class="center">Rasio</th>
+            <th class="center">Est. Rapor</th>
             <th class="center">Jalur / UTBK</th>
+            <th class="center">Peluangmu</th>
           </tr>
         </thead>
         <tbody>${ptsRows}</tbody>
