@@ -204,7 +204,8 @@ export async function sendAiMessage(userText) {
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    const reply = data?.content?.[0]?.text || data?.choices?.[0]?.message?.content || JSON.stringify(data);
+    const textBlock = Array.isArray(data?.content) ? data.content.find((b) => b?.type === 'text' && b?.text) : null;
+    const reply = textBlock?.text || data?.content?.[0]?.text || data?.choices?.[0]?.message?.content || JSON.stringify(data);
     state.ui.aiChat.push({ role: 'assistant', text: reply });
   } catch (err) {
     state.ui.aiChat.push({
