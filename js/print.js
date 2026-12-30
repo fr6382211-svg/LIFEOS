@@ -11,7 +11,7 @@ import {
   escapeHtml
 } from './utils.js';
 import { calcMajorMatches } from './views/advisor.js';
-import { getCampusBenchmarkForMajor } from './campusData.js?v=2.8';
+import { getCampusBenchmarkForMajor } from './campusData.js?v=2.9';
 
 export function printAcademicReport() {
   const m = calcOverallMetrics(0);
@@ -585,7 +585,7 @@ export function printAcademicReport() {
         <tbody>${ptsRows}</tbody>
       </table>
     </div>
-    <p class="muted" style="margin: 4px 2px 0;">* Angka daya tampung, peminat, rasio, dan nilai rapor/UTBK di atas merupakan estimasi referensi seleksi tahun sebelumnya sebagai acuan pemetaan peluang.</p>
+    <p class="muted" style="margin: 4px 2px 0;">* Sumber acuan daya tampung & tren peminat PTN: <strong>SIDATA SNPMB BPPP (snpmb.bppp.kemdikbud.go.id)</strong> jalur SNBP. Karena SNPMB & PTN secara resmi tidak mempublikasikan nilai rapor minimum (passing grade), kisaran rapor/UTBK di atas merupakan rentang referensi pelamar lolos tahun sebelumnya. Selalu cek kuota final tahun berjalan di portal resmi SNPMB & PMB masing-masing kampus.</p>
 
     <div class="footer">
       <span>Fathur Life OS v2.0 — Personal Operating System</span>
