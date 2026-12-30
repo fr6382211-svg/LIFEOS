@@ -19,7 +19,7 @@ import { renderAnalisis, initAnalisisListeners } from './views/analisis.js';
 import { renderAdvisor, initAdvisorListeners } from './views/advisor.js?v=2.6';
 import { renderRoadmap, initRoadmapListeners } from './views/roadmap.js';
 import { renderSupabaseView, initSupabaseListeners, pushToSupabase } from './views/supabase.js?v=2.6';
-import { printAcademicReport } from './print.js?v=3.0';
+import { printAcademicReport } from './print.js?v=3.1';
 
 export function renderAll() {
   const banner = document.getElementById('sampleBanner');

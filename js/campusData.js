@@ -7,16 +7,16 @@ export const CAMPUS_BENCHMARKS = {
   man: {
     label: 'S1 Manajemen / Akuntansi',
     ptn: [
-      { name: 'Universitas Indonesia (UI)', tampung: 60, peminat: 1650, rasio: '1 : 28', rapor: '93.5 – 95.5', utbk: '715 – 740' },
-      { name: 'Universitas Gadjah Mada (UGM)', tampung: 32, peminat: 1550, rasio: '1 : 48', rapor: '93.0 – 95.0', utbk: '705 – 730' },
-      { name: 'Institut Teknologi Bandung (SBM ITB)', tampung: 40, peminat: 1200, rasio: '1 : 30', rapor: '93.0 – 95.0', utbk: '710 – 735' },
-      { name: 'Universitas Padjadjaran (UNPAD)', tampung: 45, peminat: 1750, rasio: '1 : 39', rapor: '91.5 – 93.5', utbk: '680 – 705' },
-      { name: 'Universitas Airlangga (UNAIR)', tampung: 52, peminat: 1400, rasio: '1 : 27', rapor: '91.5 – 93.5', utbk: '680 – 705' },
-      { name: 'Universitas Diponegoro (UNDIP)', tampung: 55, peminat: 1500, rasio: '1 : 27', rapor: '90.5 – 92.5', utbk: '665 – 690' },
-      { name: 'Universitas Brawijaya (UB)', tampung: 68, peminat: 1750, rasio: '1 : 26', rapor: '90.0 – 92.0', utbk: '660 – 685' },
-      { name: 'IPB University (FEM)', tampung: 45, peminat: 1000, rasio: '1 : 22', rapor: '90.0 – 92.0', utbk: '655 – 680' },
+      { name: 'Universitas Jenderal Soedirman (UNSOED)', tampung: 48, peminat: 860, rasio: '1 : 18', rapor: '86.5 – 89.0', utbk: '605 – 635' },
+      { name: 'Universitas Jember (UNEJ)', tampung: 56, peminat: 840, rasio: '1 : 15', rapor: '86.0 – 88.5', utbk: '595 – 625' },
+      { name: 'UPN "Veteran" Jawa Timur', tampung: 70, peminat: 1050, rasio: '1 : 15', rapor: '86.0 – 88.5', utbk: '595 – 625' },
+      { name: 'UPN "Veteran" Yogyakarta', tampung: 60, peminat: 1080, rasio: '1 : 18', rapor: '87.0 – 89.5', utbk: '615 – 645' },
+      { name: 'Universitas Negeri Semarang (UNNES)', tampung: 58, peminat: 1160, rasio: '1 : 20', rapor: '87.5 – 89.5', utbk: '620 – 645' },
+      { name: 'Universitas Negeri Surabaya (UNESA)', tampung: 64, peminat: 1150, rasio: '1 : 18', rapor: '87.0 – 89.5', utbk: '615 – 640' },
+      { name: 'Universitas Negeri Malang (UM)', tampung: 54, peminat: 1130, rasio: '1 : 21', rapor: '88.0 – 90.0', utbk: '625 – 650' },
+      { name: 'Universitas Negeri Yogyakarta (UNY)', tampung: 35, peminat: 1100, rasio: '1 : 31', rapor: '88.5 – 90.5', utbk: '635 – 660' },
       { name: 'Universitas Sebelas Maret (UNS)', tampung: 45, peminat: 1250, rasio: '1 : 28', rapor: '89.5 – 91.5', utbk: '650 – 675' },
-      { name: 'Universitas Negeri Yogyakarta (UNY)', tampung: 35, peminat: 1100, rasio: '1 : 31', rapor: '88.5 – 90.5', utbk: '635 – 660' }
+      { name: 'Universitas Diponegoro (UNDIP)', tampung: 55, peminat: 1500, rasio: '1 : 27', rapor: '90.5 – 92.5', utbk: '665 – 690' }
     ],
     pts: [
       { name: 'Universitas Prasetiya Mulya', tampung: 240, peminat: 1440, rasio: '1 : 6', rapor: '85.0 – 89.0', utbk: 'Tes / Rapor' },
@@ -34,16 +34,16 @@ export const CAMPUS_BENCHMARKS = {
   hi: {
     label: 'S1 Hubungan Internasional / Sastra Inggris',
     ptn: [
-      { name: 'Universitas Indonesia (UI)', tampung: 12, peminat: 840, rasio: '1 : 70', rapor: '93.5 – 95.5', utbk: '710 – 735' },
-      { name: 'Universitas Gadjah Mada (UGM)', tampung: 24, peminat: 1200, rasio: '1 : 50', rapor: '93.0 – 95.0', utbk: '705 – 730' },
-      { name: 'Universitas Padjadjaran (UNPAD)', tampung: 28, peminat: 1120, rasio: '1 : 40', rapor: '91.5 – 93.5', utbk: '680 – 705' },
-      { name: 'Universitas Airlangga (UNAIR)', tampung: 30, peminat: 960, rasio: '1 : 32', rapor: '91.0 – 93.0', utbk: '675 – 700' },
-      { name: 'Universitas Diponegoro (UNDIP)', tampung: 42, peminat: 1050, rasio: '1 : 25', rapor: '90.0 – 92.5', utbk: '665 – 690' },
-      { name: 'Universitas Brawijaya (UB)', tampung: 50, peminat: 1150, rasio: '1 : 23', rapor: '89.5 – 92.0', utbk: '655 – 680' },
-      { name: 'Universitas Sebelas Maret (UNS)', tampung: 18, peminat: 680, rasio: '1 : 38', rapor: '89.5 – 91.5', utbk: '650 – 675' },
-      { name: 'UPN "Veteran" Jakarta', tampung: 40, peminat: 880, rasio: '1 : 22', rapor: '88.5 – 91.0', utbk: '635 – 660' },
+      { name: 'Universitas Jember (UNEJ)', tampung: 36, peminat: 540, rasio: '1 : 15', rapor: '86.0 – 88.5', utbk: '595 – 625' },
+      { name: 'Universitas Jenderal Soedirman (UNSOED)', tampung: 32, peminat: 576, rasio: '1 : 18', rapor: '86.5 – 89.0', utbk: '605 – 635' },
+      { name: 'UPN "Veteran" Jawa Timur', tampung: 44, peminat: 704, rasio: '1 : 16', rapor: '86.5 – 89.0', utbk: '600 – 630' },
+      { name: 'Universitas Andalas (UNAND)', tampung: 34, peminat: 544, rasio: '1 : 16', rapor: '86.5 – 89.0', utbk: '600 – 630' },
+      { name: 'Universitas Hasanuddin (UNHAS)', tampung: 30, peminat: 540, rasio: '1 : 18', rapor: '87.5 – 90.0', utbk: '610 – 640' },
       { name: 'UPN "Veteran" Yogyakarta', tampung: 36, peminat: 720, rasio: '1 : 20', rapor: '88.0 – 90.5', utbk: '625 – 650' },
-      { name: 'Universitas Hasanuddin (UNHAS)', tampung: 30, peminat: 540, rasio: '1 : 18', rapor: '87.5 – 90.0', utbk: '610 – 640' }
+      { name: 'UPN "Veteran" Jakarta', tampung: 40, peminat: 880, rasio: '1 : 22', rapor: '88.5 – 91.0', utbk: '635 – 660' },
+      { name: 'Universitas Sebelas Maret (UNS)', tampung: 18, peminat: 680, rasio: '1 : 38', rapor: '89.5 – 91.5', utbk: '650 – 675' },
+      { name: 'Universitas Brawijaya (UB)', tampung: 50, peminat: 1150, rasio: '1 : 23', rapor: '89.5 – 92.0', utbk: '655 – 680' },
+      { name: 'Universitas Diponegoro (UNDIP)', tampung: 42, peminat: 1050, rasio: '1 : 25', rapor: '90.0 – 92.5', utbk: '665 – 690' }
     ],
     pts: [
       { name: 'Universitas Katolik Parahyangan (UNPAR)', tampung: 140, peminat: 840, rasio: '1 : 6', rapor: '84.0 – 88.5', utbk: 'Tes / Rapor' },

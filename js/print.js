@@ -11,7 +11,7 @@ import {
   escapeHtml
 } from './utils.js';
 import { calcMajorMatches } from './views/advisor.js';
-import { getCampusBenchmarkForMajor } from './campusData.js?v=2.9';
+import { getCampusBenchmarkForMajor } from './campusData.js?v=3.1';
 
 export function printAcademicReport() {
   const m = calcOverallMetrics(0);
