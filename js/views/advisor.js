@@ -197,7 +197,7 @@ export async function sendAiMessage(userText) {
       },
       body: JSON.stringify({
         model,
-        max_tokens: 700,
+        max_tokens: 2500,
         system: buildAcademicContextPrompt(),
         messages: [{ role: 'user', content: text }]
       })
@@ -205,7 +205,11 @@ export async function sendAiMessage(userText) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     const textBlock = Array.isArray(data?.content) ? data.content.find((b) => b?.type === 'text' && b?.text) : null;
-    const reply = textBlock?.text || data?.content?.[0]?.text || data?.choices?.[0]?.message?.content || JSON.stringify(data);
+    const reply =
+      textBlock?.text ||
+      data?.content?.[0]?.text ||
+      data?.choices?.[0]?.message?.content ||
+      'Model AI kehabisan batas token saat berpikir. Coba kirim ulang pertanyaan yang lebih singkat atau ganti ke model deepseek-hemat:fast.';
     state.ui.aiChat.push({ role: 'assistant', text: reply });
   } catch (err) {
     state.ui.aiChat.push({
