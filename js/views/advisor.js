@@ -98,6 +98,127 @@ export function renderAdvisor() {
   renderAiChatMessages();
 }
 
+function formatInlineMarkdown(text) {
+  return escapeHtml(text)
+    .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-mono-code text-[11px]">$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-white">$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em class="italic text-slate-200">$1</em>');
+}
+
+function renderMarkdown(md) {
+  const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+  let html = '';
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      i++;
+      continue;
+    }
+
+    // Horizontal rule
+    if (/^---+$/.test(trimmed)) {
+      html += '<hr class="my-3 border-slate-700/70" />';
+      i++;
+      continue;
+    }
+
+    // Markdown table
+    if (trimmed.startsWith('|') && i + 1 < lines.length && /^\|[\s:-]+\|/.test(lines[i + 1].trim())) {
+      const parseRow = (r) =>
+        r
+          .trim()
+          .replace(/^\|/, '')
+          .replace(/\|$/, '')
+          .split('|')
+          .map((c) => c.trim());
+      const headers = parseRow(line);
+      i += 2; // skip header & separator
+      const rows = [];
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        rows.push(parseRow(lines[i]));
+        i++;
+      }
+      html += `
+        <div class="my-2.5 overflow-x-auto rounded-xl border border-slate-700/70">
+          <table class="w-full text-left border-collapse text-[11px] sm:text-xs">
+            <thead>
+              <tr class="bg-slate-800/80 border-b border-slate-700/70 text-indigo-200">
+                ${headers.map((h) => `<th class="py-2 px-2.5 font-bold">${formatInlineMarkdown(h)}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70">
+              ${rows
+                .map(
+                  (r) =>
+                    `<tr class="hover:bg-slate-800/40">${r
+                      .map((c) => `<td class="py-1.5 px-2.5 text-slate-200">${formatInlineMarkdown(c)}</td>`)
+                      .join('')}</tr>`
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>`;
+      continue;
+    }
+
+    // Headings
+    if (trimmed.startsWith('### ')) {
+      html += `<h4 class="font-extrabold text-indigo-200 text-xs sm:text-sm mt-3 mb-1">${formatInlineMarkdown(trimmed.slice(4))}</h4>`;
+      i++;
+      continue;
+    }
+    if (trimmed.startsWith('## ')) {
+      html += `<h3 class="font-extrabold text-white text-sm sm:text-base mt-3.5 mb-1.5 pb-1 border-b border-slate-700/60">${formatInlineMarkdown(trimmed.slice(3))}</h3>`;
+      i++;
+      continue;
+    }
+    if (trimmed.startsWith('# ')) {
+      html += `<h2 class="font-black text-white text-base sm:text-lg mt-2 mb-2">${formatInlineMarkdown(trimmed.slice(2))}</h2>`;
+      i++;
+      continue;
+    }
+
+    // Blockquote
+    if (trimmed.startsWith('> ')) {
+      html += `<blockquote class="my-2 pl-3 py-1.5 pr-2 border-l-2 border-amber-400 bg-amber-500/10 rounded-r-lg text-amber-100/90 text-xs">${formatInlineMarkdown(trimmed.slice(2))}</blockquote>`;
+      i++;
+      continue;
+    }
+
+    // Unordered list
+    if (/^[-*•]\s+/.test(trimmed)) {
+      html += '<ul class="list-disc pl-4 my-1.5 space-y-1 text-slate-200">';
+      while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
+        html += `<li>${formatInlineMarkdown(lines[i].trim().replace(/^[-*•]\s+/, ''))}</li>`;
+        i++;
+      }
+      html += '</ul>';
+      continue;
+    }
+
+    // Ordered list
+    if (/^\d+\.\s+/.test(trimmed)) {
+      html += '<ol class="list-decimal pl-4 my-1.5 space-y-1 text-slate-200">';
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+        html += `<li>${formatInlineMarkdown(lines[i].trim().replace(/^\d+\.\s+/, ''))}</li>`;
+        i++;
+      }
+      html += '</ol>';
+      continue;
+    }
+
+    // Regular paragraph
+    html += `<p class="my-1.5 leading-relaxed">${formatInlineMarkdown(trimmed)}</p>`;
+    i++;
+  }
+
+  return html;
+}
+
 export function renderAiChatMessages() {
   const box = document.getElementById('aiChatMessages');
   box.innerHTML = state.ui.aiChat
@@ -105,8 +226,8 @@ export function renderAiChatMessages() {
       const isUser = msg.role === 'user';
       return `
       <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
-        <div class="max-w-[88%] rounded-2xl px-3.5 py-2.5 leading-relaxed whitespace-pre-line ${isUser ? 'accent-btn text-white font-medium' : 'bg-slate-900/85 border border-slate-700/70 text-slate-200'}">
-          ${escapeHtml(msg.text)}
+        <div class="max-w-[92%] rounded-2xl px-3.5 py-2.5 leading-relaxed ${isUser ? 'accent-btn text-white font-medium whitespace-pre-line' : 'bg-slate-900/90 border border-slate-700/70 text-slate-200'}">
+          ${isUser ? escapeHtml(msg.text) : renderMarkdown(msg.text)}
         </div>
       </div>
     `;
@@ -250,7 +371,7 @@ export async function sendAiMessage(userText) {
       },
       body: JSON.stringify({
         model,
-        max_tokens: 2500,
+        max_tokens: 6000,
         system: buildAcademicContextPrompt(),
         messages: historyMessages.length ? historyMessages : [{ role: 'user', content: text }]
       })
