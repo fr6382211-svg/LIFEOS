@@ -11,11 +11,14 @@ import {
   escapeHtml
 } from './utils.js';
 import { calcMajorMatches } from './views/advisor.js';
+import { getCampusBenchmarkForMajor } from './campusData.js?v=2.8';
 
 export function printAcademicReport() {
   const m = calcOverallMetrics(0);
   const tka = calcTkaStats();
   const majors = calcMajorMatches().slice(0, 5);
+  const topMajor = majors[0];
+  const campusBench = getCampusBenchmarkForMajor(topMajor?.id || 'man');
   const nowStr = new Date().toLocaleDateString('id-ID', {
     weekday: 'long',
     day: 'numeric',
@@ -127,6 +130,25 @@ export function printAcademicReport() {
       </tr>`
     )
     .join('');
+
+  const renderCampusRows = (list) =>
+    list
+      .map(
+        (c, i) => `
+      <tr>
+        <td class="center"><span class="rank-dot ${i < 3 ? 'rank-1' : ''}">${i + 1}</span></td>
+        <td><strong>${escapeHtml(c.name)}</strong></td>
+        <td class="center mono">${c.tampung}</td>
+        <td class="center mono muted">${c.peminat.toLocaleString('id-ID')}</td>
+        <td class="center"><span class="pill pill-indigo mono">${escapeHtml(c.rasio)}</span></td>
+        <td class="center mono"><strong>${escapeHtml(c.rapor)}</strong></td>
+        <td class="center mono muted">${escapeHtml(c.utbk)}</td>
+      </tr>`
+      )
+      .join('');
+
+  const ptnRows = renderCampusRows(campusBench.ptn);
+  const ptsRows = renderCampusRows(campusBench.pts);
 
   const win = window.open('', '_blank', 'width=980,height=800');
   if (!win) {
@@ -519,6 +541,51 @@ export function printAcademicReport() {
         <tbody>${majorRows}</tbody>
       </table>
     </div>
+
+    <div class="sec-head" style="break-before: page;">
+      <span class="sec-num">5</span>
+      <h2 class="sec-title">Top 10 Kampus Negeri (PTN) — ${escapeHtml(campusBench.label)}</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="center">No</th>
+            <th>Perguruan Tinggi Negeri (PTN)</th>
+            <th class="center">Daya Tampung</th>
+            <th class="center">Peminat</th>
+            <th class="center">Peminat : Tampung</th>
+            <th class="center">Est. Rapor SNBP</th>
+            <th class="center">Est. UTBK</th>
+          </tr>
+        </thead>
+        <tbody>${ptnRows}</tbody>
+      </table>
+    </div>
+
+    <div class="sec-head">
+      <span class="sec-num">6</span>
+      <h2 class="sec-title">Top 10 Kampus Swasta (PTS) — ${escapeHtml(campusBench.label)}</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="center">No</th>
+            <th>Perguruan Tinggi Swasta (PTS)</th>
+            <th class="center">Est. Kuota</th>
+            <th class="center">Est. Peminat</th>
+            <th class="center">Peminat : Kuota</th>
+            <th class="center">Est. Rapor Diterima</th>
+            <th class="center">Jalur / UTBK</th>
+          </tr>
+        </thead>
+        <tbody>${ptsRows}</tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin: 4px 2px 0;">* Angka daya tampung, peminat, rasio, dan nilai rapor/UTBK di atas merupakan estimasi referensi seleksi tahun sebelumnya sebagai acuan pemetaan peluang.</p>
 
     <div class="footer">
       <span>Fathur Life OS v2.0 — Personal Operating System</span>
