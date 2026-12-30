@@ -32,8 +32,15 @@ export async function testSupabaseConnection() {
     if (error) {
       state.ui.syncStatus = 'error';
       updateSyncBadges();
-      setSupaLog(`Tabel belum siap: ${error.message}. Jalankan SQL Setup di sebelah kanan.`);
-      showToast('Tabel Supabase belum dibuat. Jalankan SQL Setup dulu.', 'error');
+      const msg = error.message || String(error);
+      const isMissingTable = error.code === '42P01' || /does not exist|could not find the table/i.test(msg);
+      if (isMissingTable) {
+        setSupaLog(`Tabel belum siap: ${msg}. Jalankan SQL Setup di sebelah kanan.`);
+        showToast('Tabel Supabase belum dibuat. Jalankan SQL Setup dulu.', 'error');
+      } else {
+        setSupaLog(`Koneksi ditolak (${error.code || 'ERROR'}): ${msg}`);
+        showToast(`Gagal terhubung: ${msg}`, 'error');
+      }
       return;
     }
     state.ui.syncStatus = 'synced';

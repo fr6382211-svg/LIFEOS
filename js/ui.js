@@ -60,9 +60,9 @@ export function updateSyncBadges() {
     supaBadge.textContent = 'Terhubung';
   } else if (state.ui.syncStatus === 'error') {
     dot.className = 'w-2 h-2 rounded-full bg-rose-500';
-    txt.textContent = 'Perlu Setup';
+    txt.textContent = 'Gagal Sync';
     supaBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30';
-    supaBadge.textContent = 'Perlu Setup SQL';
+    supaBadge.textContent = 'Gagal Terhubung';
   } else {
     dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
     txt.textContent = 'Lokal';
