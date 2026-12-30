@@ -129,27 +129,70 @@ function buildAcademicContextPrompt() {
   const m = calcOverallMetrics(0);
   const tka = calcTkaStats();
   const majors = calcMajorMatches()
-    .slice(0, 4)
-    .map((x) => `${x.name} (${x.matchScore}%)`)
-    .join(', ');
-  const top3 = m.ranked
-    .slice(0, 3)
-    .map((x) => `${x.name} (${fmt(x.stats.avg)})`)
-    .join(', ');
-  const bot3 = m.ranked
-    .slice(-3)
-    .reverse()
-    .map((x) => `${x.name} (${fmt(x.stats.avg)})`)
-    .join(', ');
+    .map((x) => `  - ${x.name} [${x.cluster}]: kecocokan ${x.matchScore}% (rata-rata pendukung ${fmt(x.supAvg)})`)
+    .join('\n');
 
-  return `Data Akademik Fathur saat ini:
+  const semSummary = m.semStats
+    .map((s, idx) => `  - Semester ${idx + 1}: Total ${fmt(s.all)} | Umum ${fmt(s.umum)} | Peminatan ${idx >= 2 ? fmt(s.peminatan) : '—'} (${s.count} mapel)`)
+    .join('\n');
+
+  const subjectDetails = state.subjects
+    .map((subj) => {
+      const st = calcSubjectStats(subj);
+      const perSem = [1, 2, 3, 4, 5]
+        .map((sem) => {
+          const v = state.grades?.[subj.id]?.[sem];
+          return v !== undefined && v !== '' && v !== null ? `S${sem}:${v}` : null;
+        })
+        .filter(Boolean)
+        .join(', ');
+      return `  - ${subj.name} [${subj.category}${subj.supporting ? ', ★ Pendukung' : ''}]: rata-rata ${fmt(st.avg)} (tren ${st.trend >= 0 ? '+' : ''}${st.trend.toFixed(1)}) | ${perSem || 'belum ada nilai'}`;
+    })
+    .join('\n');
+
+  const tkaDetails = state.tka
+    .map((item) => {
+      const val = item.score === '' || item.score === null || item.score === undefined ? 'belum diisi' : item.score;
+      return `  - ${item.name} (${item.type}): ${val} (kategori: ${item.manualCat || 'auto'})`;
+    })
+    .join('\n');
+
+  const roadmapDetails = state.goals.length
+    ? state.goals
+        .map((g) => {
+          const done = g.milestones.filter((ms) => ms.done).length;
+          const total = g.milestones.length;
+          const pct = total ? Math.round((done / total) * 100) : 0;
+          const msList = g.milestones.map((ms) => `    [${ms.done ? 'x' : ' '}] ${ms.text}`).join('\n');
+          return `  - ${g.title} (${g.category}, target: ${g.timeline}, progres: ${done}/${total} = ${pct}%)\n${msList}`;
+        })
+        .join('\n')
+    : '  - Belum ada target roadmap.';
+
+  return `Kamu adalah Fathur AI Advisor di dalam Fathur Life OS v2.0. Kamu memiliki akses PENUH ke seluruh data akademik, nilai per semester, TKA, simulasi SNBP, rekomendasi jurusan, dan roadmap milik Muhammad Fathur Rahman.
+
+=== RINGKASAN UTAMA ===
 - Rata-rata Rapor S1–S5: ${fmt(m.overallAvg)} (Tren: ${m.overallTrend !== null ? (m.overallTrend >= 0 ? '+' : '') + m.overallTrend.toFixed(2) : '—'})
-- Rata-rata Peminatan S3–S5: ${fmt(m.peminatanAvg)}
-- 3 Mapel Terkuat: ${top3 || '—'}
-- 3 Mapel Terlemah: ${bot3 || '—'}
-- Rata-rata TKA (skala 200-800): ${fmt(tka.all)}
-- Top Rekomendasi Jurusan: ${majors}
-Jawab singkat, konkret, terstruktur, dan personal dalam Bahasa Indonesia.`;
+- Rata-rata Mapel Umum: ${fmt(m.umumAvg)} | Peminatan S3–S5: ${fmt(m.peminatanAvg)} | Pendukung (★): ${fmt(m.supportingAvg)}
+- Target Rata-rata: ${Number(state.settings.targetAvg).toFixed(1)} | Bobot Pendukung: ${state.settings.supportingWeight}% | Indeks Seleksi Tertimbang: ${fmt(m.weightedIndex)}
+
+=== RATA-RATA PER SEMESTER ===
+${semSummary}
+
+=== DETAIL NILAI SEMUA MATA PELAJARAN (S1–S5) ===
+${subjectDetails}
+
+=== NILAI TKA (SKALA IRT 200–800, ISTIMEWA >= 725) ===
+- Rata-rata Total: ${fmt(tka.all)} | Wajib: ${fmt(tka.wajib)} | Pilihan: ${fmt(tka.pilihan)}
+${tkaDetails}
+
+=== SEMUA REKOMENDASI JURUSAN ===
+${majors}
+
+=== TARGET & ROADMAP KEHIDUPAN ===
+${roadmapDetails}
+
+Instruksi: Jawab personal untuk Fathur dalam Bahasa Indonesia yang jelas, konkret, terstruktur, dan langsung merujuk pada angka/data aslinya di atas.`;
 }
 
 function buildLocalFallbackReply(userText) {
@@ -187,6 +230,16 @@ export async function sendAiMessage(userText) {
   }
 
   try {
+    // Kirim riwayat percakapan terakhir (maks 10 pesan) agar AI ingat konteks chat sebelumnya
+    const historyMessages = state.ui.aiChat
+      .slice(-10)
+      .filter((m) => m.role === 'user' || m.role === 'assistant')
+      .map((m) => ({ role: m.role, content: m.text }));
+    // Pastikan pesan pertama ber-role 'user' sesuai spesifikasi Anthropic API
+    while (historyMessages.length && historyMessages[0].role !== 'user') {
+      historyMessages.shift();
+    }
+
     const res = await fetch(`${baseUrl}/v1/messages`, {
       method: 'POST',
       headers: {
@@ -199,7 +252,7 @@ export async function sendAiMessage(userText) {
         model,
         max_tokens: 2500,
         system: buildAcademicContextPrompt(),
-        messages: [{ role: 'user', content: text }]
+        messages: historyMessages.length ? historyMessages : [{ role: 'user', content: text }]
       })
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
