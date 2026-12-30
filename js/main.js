@@ -16,7 +16,7 @@ import {
 import { renderDashboard, initDashboardListeners } from './views/dashboard.js';
 import { renderRapor, initRaporListeners } from './views/rapor.js';
 import { renderAnalisis, initAnalisisListeners } from './views/analisis.js';
-import { renderAdvisor, initAdvisorListeners } from './views/advisor.js';
+import { renderAdvisor, initAdvisorListeners } from './views/advisor.js?v=2.2';
 import { renderRoadmap, initRoadmapListeners } from './views/roadmap.js';
 import { renderSupabaseView, initSupabaseListeners, pushToSupabase } from './views/supabase.js';
 
