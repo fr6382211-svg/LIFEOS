@@ -23,16 +23,22 @@ export function printAcademicReport() {
     year: 'numeric'
   });
 
-  let totalMs = 0;
-  let doneMs = 0;
-  state.goals.forEach((g) => {
-    totalMs += g.milestones.length;
-    doneMs += g.milestones.filter((x) => x.done).length;
-  });
-  const roadmapPct = totalMs ? Math.round((doneMs / totalMs) * 100) : 0;
-  const powerScore = m.overallAvg !== null ? Math.round(m.overallAvg * 0.75 + roadmapPct * 0.25) : roadmapPct;
+  const gradeBadge = (v) => {
+    if (v === null) return '<span class="pill pill-muted">—</span>';
+    if (v >= 90) return '<span class="pill pill-emerald">A</span>';
+    if (v >= 82) return '<span class="pill pill-indigo">B+</span>';
+    if (v >= 75) return '<span class="pill pill-amber">B</span>';
+    return '<span class="pill pill-rose">C</span>';
+  };
 
-  const gradeLetter = (v) => (v === null ? '—' : v >= 90 ? 'A' : v >= 82 ? 'B+' : v >= 75 ? 'B' : 'C');
+  const tkaBadge = (label) => {
+    const clean = label.replace('★ ', '');
+    if (clean === 'Istimewa') return '<span class="pill pill-emerald">★ Istimewa</span>';
+    if (clean === 'Baik') return '<span class="pill pill-cyan">Baik</span>';
+    if (clean === 'Memadai') return '<span class="pill pill-amber">Memadai</span>';
+    if (clean === 'Kurang') return '<span class="pill pill-rose">Kurang</span>';
+    return '<span class="pill pill-muted">—</span>';
+  };
 
   const subjectRows = state.subjects
     .map((s, idx) => {
@@ -41,21 +47,29 @@ export function printAcademicReport() {
         .map((sem) => {
           if (!isSubjectActiveInSem(s, sem)) return '<td class="center muted">—</td>';
           const v = getValidScore(s.id, sem);
-          return `<td class="center mono">${v !== null ? v : '·'}</td>`;
+          return `<td class="center mono ${v !== null && v >= 90 ? 'score-high' : ''}">${v !== null ? v : '·'}</td>`;
         })
         .join('');
       const tr = st.trend;
       const trStr = st.count >= 2 ? `${tr > 0 ? '+' : ''}${tr.toFixed(1)}` : '—';
+      const trCls = tr > 0 ? 'pos' : tr < 0 ? 'neg' : 'muted';
       return `
         <tr>
-          <td class="center">${idx + 1}</td>
-          <td><strong>${escapeHtml(s.name)}</strong> ${s.supporting ? '<span class="star">★</span>' : ''}</td>
-          <td class="center">${s.category === 'peminatan' ? 'Peminatan' : 'Umum'}</td>
+          <td class="center muted">${idx + 1}</td>
+          <td>
+            <span class="subj-name">${escapeHtml(s.name)}</span>
+            ${s.supporting ? '<span class="star-pill">★ Pendukung</span>' : ''}
+          </td>
+          <td class="center">
+            <span class="pill ${s.category === 'peminatan' ? 'pill-fuchsia' : 'pill-slate'}">
+              ${s.category === 'peminatan' ? 'Peminatan' : 'Umum'}
+            </span>
+          </td>
           ${cells}
-          <td class="center mono">${st.min !== null ? `${st.min}–${st.max}` : '—'}</td>
-          <td class="center mono ${tr > 0 ? 'pos' : tr < 0 ? 'neg' : ''}">${trStr}</td>
+          <td class="center mono muted">${st.min !== null ? `${st.min}–${st.max}` : '—'}</td>
+          <td class="center mono ${trCls}">${trStr}</td>
           <td class="right mono"><strong>${fmt(st.avg)}</strong></td>
-          <td class="center"><strong>${gradeLetter(st.avg)}</strong></td>
+          <td class="center">${gradeBadge(st.avg)}</td>
         </tr>`;
     })
     .join('');
@@ -63,10 +77,13 @@ export function printAcademicReport() {
   const semCards = m.semStats
     .map(
       (s, idx) => `
-      <div class="sem-box">
-        <div class="sem-title">Semester ${idx + 1}</div>
+      <div class="sem-card ${idx >= 2 ? 'sem-card-accent' : ''}">
+        <div class="sem-top">
+          <span class="sem-label">Semester ${idx + 1}</span>
+          <span class="sem-tag">${idx >= 2 ? 'Peminatan' : 'Umum'}</span>
+        </div>
         <div class="sem-val">${fmt(s.all)}</div>
-        <div class="sem-sub">Umum: ${fmt(s.umum)}${idx >= 2 ? ` • Pem: ${fmt(s.peminatan)}` : ''}</div>
+        <div class="sem-sub">Umum ${fmt(s.umum)}${idx >= 2 ? ` · Pem ${fmt(s.peminatan)}` : ''}</div>
       </div>`
     )
     .join('');
@@ -76,15 +93,21 @@ export function printAcademicReport() {
       const val = item.score === '' || item.score === null || item.score === undefined ? null : Number(item.score);
       const pred = getTkaPredikat(val, item.manualCat || 'auto');
       const nat = TKA_NAT_AVG_2026[item.id] ?? null;
-      const diffStr = nat !== null && val !== null ? `${val - nat >= 0 ? '+' : ''}${(val - nat).toFixed(2)}` : '—';
+      const diff = nat !== null && val !== null ? val - nat : null;
+      const diffStr = diff !== null ? `${diff >= 0 ? '+' : ''}${diff.toFixed(2)}` : '—';
+      const diffCls = diff === null ? 'muted' : diff >= 0 ? 'pos' : 'neg';
       return `
         <tr>
           <td><strong>${escapeHtml(item.name)}</strong></td>
-          <td class="center">${item.type === 'wajib' ? 'Wajib' : 'Pilihan'}</td>
+          <td class="center">
+            <span class="pill ${item.type === 'wajib' ? 'pill-cyan' : 'pill-fuchsia'}">
+              ${item.type === 'wajib' ? 'Wajib' : 'Pilihan'}
+            </span>
+          </td>
           <td class="right mono"><strong>${val !== null ? val.toFixed(2) : '—'}</strong></td>
-          <td class="right mono">${nat !== null ? nat.toFixed(2) : '—'}</td>
-          <td class="right mono">${diffStr}</td>
-          <td class="center"><strong>${escapeHtml(pred.label.replace('★ ', ''))}</strong></td>
+          <td class="right mono muted">${nat !== null ? nat.toFixed(2) : '—'}</td>
+          <td class="right mono ${diffCls}">${diffStr}</td>
+          <td class="center">${tkaBadge(pred.label)}</td>
         </tr>`;
     })
     .join('');
@@ -93,30 +116,19 @@ export function printAcademicReport() {
     .map(
       (mj, i) => `
       <tr>
-        <td class="center">${i + 1}</td>
-        <td><strong>${escapeHtml(mj.name)}</strong><br/><span class="muted">${escapeHtml(mj.cluster)} • ${escapeHtml(mj.supportingLabel)}</span></td>
+        <td class="center"><span class="rank-dot ${i === 0 ? 'rank-1' : ''}">${i + 1}</span></td>
+        <td>
+          <strong>${escapeHtml(mj.name)}</strong>
+          <div class="muted">${escapeHtml(mj.cluster)} · ${escapeHtml(mj.supportingLabel)}</div>
+        </td>
         <td class="right mono"><strong>${fmt(mj.supAvg)}</strong></td>
-        <td class="right mono"><strong>${mj.matchScore}%</strong></td>
-        <td class="center">${escapeHtml(mj.tier.label)}</td>
+        <td class="right mono"><strong class="match-pct">${mj.matchScore}%</strong></td>
+        <td class="center"><span class="pill ${mj.matchScore >= 88 ? 'pill-emerald' : 'pill-indigo'}">${escapeHtml(mj.tier.label)}</span></td>
       </tr>`
     )
     .join('');
 
-  const roadmapHtml = state.goals
-    .map((g) => {
-      const d = g.milestones.filter((x) => x.done).length;
-      const t = g.milestones.length;
-      const p = t ? Math.round((d / t) * 100) : 0;
-      const ms = g.milestones.map((x) => `<li>${x.done ? '☑' : '☐'} ${escapeHtml(x.text)}</li>`).join('');
-      return `
-        <div class="goal-box">
-          <div class="goal-head"><strong>${escapeHtml(g.title)}</strong> <span>${escapeHtml(g.category)} • ${escapeHtml(g.timeline)} (${d}/${t} = ${p}%)</span></div>
-          <ul>${ms}</ul>
-        </div>`;
-    })
-    .join('');
-
-  const win = window.open('', '_blank', 'width=960,height=760');
+  const win = window.open('', '_blank', 'width=980,height=800');
   if (!win) {
     alert('Popup diblokir browser. Izinkan popup untuk mencetak laporan.');
     return;
@@ -126,46 +138,264 @@ export function printAcademicReport() {
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <title>Laporan Akademik Lengkap — Muhammad Fathur Rahman</title>
+  <title>Laporan Akademik — Muhammad Fathur Rahman</title>
   <style>
-    * { box-sizing: border-box; }
-    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #0f172a; margin: 0; padding: 24px; background: #fff; font-size: 12px; line-height: 1.45; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 16px; }
-    .header h1 { margin: 0; font-size: 20px; letter-spacing: -0.3px; }
-    .header p { margin: 3px 0 0; color: #475569; font-size: 11px; }
-    .meta-right { text-align: right; font-size: 11px; color: #334155; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px; }
-    .kpi { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; background: #f8fafc; }
-    .kpi-label { font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: 700; }
-    .kpi-val { font-size: 17px; font-weight: 800; margin-top: 2px; font-family: Consolas, monospace; }
-    .kpi-sub { font-size: 10px; color: #64748b; }
-    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.4px; margin: 18px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #cbd5e1; color: #1e293b; }
-    .sem-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
-    .sem-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; text-align: center; }
-    .sem-title { font-size: 10px; font-weight: 700; color: #64748b; }
-    .sem-val { font-size: 15px; font-weight: 800; font-family: Consolas, monospace; margin: 2px 0; }
-    .sem-sub { font-size: 9.5px; color: #64748b; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 11px; }
-    th, td { border: 1px solid #cbd5e1; padding: 5px 7px; }
-    th { background: #f1f5f9; font-weight: 700; color: #1e293b; }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      color: #0f172a;
+      margin: 0;
+      padding: 28px 32px;
+      background: #f8fafc;
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+    .sheet {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 28px 32px;
+      box-shadow: 0 12px 40px -12px rgba(15, 23, 42, 0.12);
+      border: 1px solid #e2e8f0;
+    }
+    .print-bar {
+      max-width: 900px;
+      margin: 0 auto 14px;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 4px 14px -3px rgba(79, 70, 229, 0.45);
+    }
+
+    /* Minimalist Editorial Hero Header */
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 22px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #312e81 100%);
+      color: #ffffff;
+      margin-bottom: 18px;
+    }
+    .hero-left { display: flex; align-items: center; gap: 14px; }
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .hero-eyebrow {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .hero h1 {
+      margin: 2px 0 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+    .hero-sub {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .hero-right { text-align: right; font-size: 10.5px; color: #cbd5e1; }
+    .hero-date { font-weight: 700; color: #ffffff; font-size: 11px; }
+
+    /* 4 Minimalist KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      border: 1px solid #e2e8f0;
+      border-top: 3px solid #6366f1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #ffffff;
+    }
+    .kpi-fuchsia { border-top-color: #a855f7; }
+    .kpi-amber { border-top-color: #f59e0b; }
+    .kpi-cyan { border-top-color: #06b6d4; }
+    .kpi-label { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.6px; color: #64748b; font-weight: 700; }
+    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 3px; font-family: 'JetBrains Mono', monospace; color: #0f172a; }
+    .kpi-sub { font-size: 10px; color: #64748b; margin-top: 2px; }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 18px 0 10px;
+    }
+    .sec-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: #eef2ff;
+      color: #4f46e5;
+      font-weight: 800;
+      font-size: 10.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sec-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #1e293b;
+      margin: 0;
+    }
+    .sec-line { flex: 1; height: 1px; background: #e2e8f0; }
+
+    /* Semester Strip */
+    .sem-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .sem-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #f8fafc;
+    }
+    .sem-card-accent {
+      background: #faf5ff;
+      border-color: #e9d5ff;
+    }
+    .sem-top { display: flex; justify-content: space-between; align-items: center; }
+    .sem-label { font-size: 10px; font-weight: 700; color: #475569; }
+    .sem-tag { font-size: 8.5px; font-weight: 700; color: #7c3aed; text-transform: uppercase; }
+    .sem-val { font-size: 16px; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: #0f172a; margin: 3px 0 1px; }
+    .sem-sub { font-size: 9px; color: #64748b; }
+
+    /* Clean Minimalist Tables */
+    .table-wrap {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 10.8px; }
+    thead th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+      font-size: 9.8px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 7px 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    tbody td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    tbody tr:nth-child(even) { background: #fcfcfd; }
+    tbody tr:last-child td { border-bottom: none; }
     .center { text-align: center; }
     .right { text-align: right; }
-    .mono { font-family: Consolas, monospace; }
-    .muted { color: #94a3b8; font-size: 10px; }
-    .star { color: #d97706; font-weight: 700; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .muted { color: #94a3b8; font-size: 9.8px; }
+    .subj-name { font-weight: 600; color: #0f172a; }
+    .score-high { color: #059669; font-weight: 700; }
     .pos { color: #059669; font-weight: 700; }
-    .neg { color: #dc2626; font-weight: 700; }
-    .goal-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; break-inside: avoid; }
-    .goal-head { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 4px; }
-    .goal-box ul { margin: 0; padding-left: 16px; list-style: none; }
-    .goal-box li { font-size: 11px; margin: 2px 0; }
-    .print-bar { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 14px; }
-    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid #cbd5e1; cursor: pointer; font-weight: 700; font-size: 12px; }
-    .btn-primary { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .neg { color: #e11d48; font-weight: 700; }
+    .match-pct { color: #4f46e5; font-size: 12px; }
+
+    /* Minimalist Pills & Badges */
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+    .pill-emerald { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .pill-indigo { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
+    .pill-fuchsia { background: #fdf4ff; color: #a21caf; border: 1px solid #f0abfc; }
+    .pill-cyan { background: #ecfeff; color: #0e7490; border: 1px solid #a5f3fc; }
+    .pill-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .pill-rose { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
+    .pill-slate { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+    .pill-muted { background: #f8fafc; color: #94a3b8; }
+    .star-pill {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: #fffbeb;
+      color: #b45309;
+      border: 1px solid #fde68a;
+      font-size: 8.5px;
+      font-weight: 700;
+    }
+    .rank-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 800;
+      font-size: 10px;
+    }
+    .rank-1 { background: #4f46e5; color: #ffffff; }
+
+    .footer {
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      color: #64748b;
+    }
+
     @media print {
-      body { padding: 10px; }
+      body { padding: 0; background: #ffffff; }
+      .sheet { box-shadow: none; border: none; padding: 12px 16px; max-width: 100%; border-radius: 0; }
       .print-bar { display: none; }
-      h2 { break-after: avoid; }
+      .sec-head { break-after: avoid; }
       tr { break-inside: avoid; }
     }
   </style>
@@ -176,100 +406,125 @@ export function printAcademicReport() {
     <button class="btn" onclick="window.close()">Tutup</button>
   </div>
 
-  <div class="header">
-    <div>
-      <h1>LAPORAN AKADEMIK & ROADMAP — FATHUR LIFE OS</h1>
-      <p><strong>Nama:</strong> Muhammad Fathur Rahman &nbsp;|&nbsp; <strong>Periode:</strong> Rapor Semester 1–5 & TKA</p>
+  <div class="sheet">
+    <div class="hero">
+      <div class="hero-left">
+        <div class="avatar">FR</div>
+        <div>
+          <div class="hero-eyebrow">Fathur Life OS v2.0 · Transkrip Akademik</div>
+          <h1>Muhammad Fathur Rahman</h1>
+          <div class="hero-sub">Laporan Nilai Rapor Semester 1–5, TKA (IRT 200–800) & Pemetaan Jurusan</div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-date">${escapeHtml(nowStr)}</div>
+        <div>Target: ${Number(state.settings.targetAvg).toFixed(1)} · Bobot ★ ${state.settings.supportingWeight}%</div>
+      </div>
     </div>
-    <div class="meta-right">
-      <div><strong>Dicetak:</strong> ${escapeHtml(nowStr)}</div>
-      <div><strong>Life OS Score:</strong> ${powerScore} / 100</div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Rata-Rata Total</div>
+        <div class="kpi-val">${fmt(m.overallAvg)}</div>
+        <div class="kpi-sub">Tren ${m.overallTrend !== null ? (m.overallTrend >= 0 ? '+' : '') + m.overallTrend.toFixed(2) : '—'} pts</div>
+      </div>
+      <div class="kpi kpi-fuchsia">
+        <div class="kpi-label">Peminatan S3–S5</div>
+        <div class="kpi-val">${fmt(m.peminatanAvg)}</div>
+        <div class="kpi-sub">Mapel Umum: ${fmt(m.umumAvg)}</div>
+      </div>
+      <div class="kpi kpi-amber">
+        <div class="kpi-label">Indeks SNBP (★)</div>
+        <div class="kpi-val">${fmt(m.weightedIndex)}</div>
+        <div class="kpi-sub">Pendukung: ${fmt(m.supportingAvg)}</div>
+      </div>
+      <div class="kpi kpi-cyan">
+        <div class="kpi-label">Rata-Rata TKA</div>
+        <div class="kpi-val">${fmt(tka.all)}</div>
+        <div class="kpi-sub">Wajib ${fmt(tka.wajib)} · Pil ${fmt(tka.pilihan)}</div>
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <span class="sec-num">1</span>
+      <h2 class="sec-title">Ringkasan Per Semester (S1–S5)</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="sem-grid">${semCards}</div>
+
+    <div class="sec-head">
+      <span class="sec-num">2</span>
+      <h2 class="sec-title">Detail Nilai Semua Mata Pelajaran</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="center">No</th>
+            <th>Mata Pelajaran</th>
+            <th class="center">Kategori</th>
+            <th class="center">S1</th>
+            <th class="center">S2</th>
+            <th class="center">S3</th>
+            <th class="center">S4</th>
+            <th class="center">S5</th>
+            <th class="center">Rentang</th>
+            <th class="center">Tren</th>
+            <th class="right">Rata-Rata</th>
+            <th class="center">Predikat</th>
+          </tr>
+        </thead>
+        <tbody>${subjectRows}</tbody>
+      </table>
+    </div>
+
+    <div class="sec-head">
+      <span class="sec-num">3</span>
+      <h2 class="sec-title">Detail Nilai TKA (Skala IRT 200–800)</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mata Uji TKA</th>
+            <th class="center">Jenis</th>
+            <th class="right">Skor TKA</th>
+            <th class="right">Rerata Nasional 2026</th>
+            <th class="right">Selisih</th>
+            <th class="center">Predikat</th>
+          </tr>
+        </thead>
+        <tbody>${tkaRows}</tbody>
+      </table>
+    </div>
+
+    <div class="sec-head">
+      <span class="sec-num">4</span>
+      <h2 class="sec-title">Top 5 Rekomendasi Jurusan</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="center">Rank</th>
+            <th>Jurusan & Mapel Pendukung</th>
+            <th class="right">Rata-Rata Pendukung</th>
+            <th class="right">Kecocokan</th>
+            <th class="center">Kategori</th>
+          </tr>
+        </thead>
+        <tbody>${majorRows}</tbody>
+      </table>
+    </div>
+
+    <div class="footer">
+      <span>Fathur Life OS v2.0 — Personal Operating System</span>
+      <span>Dokumen Laporan Akademik Pribadi · Dicetak ${escapeHtml(nowStr)}</span>
     </div>
   </div>
-
-  <div class="kpi-grid">
-    <div class="kpi">
-      <div class="kpi-label">Rata-Rata Total</div>
-      <div class="kpi-val">${fmt(m.overallAvg)}</div>
-      <div class="kpi-sub">Tren: ${m.overallTrend !== null ? (m.overallTrend >= 0 ? '+' : '') + m.overallTrend.toFixed(2) : '—'} pts</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Peminatan (S3–S5)</div>
-      <div class="kpi-val">${fmt(m.peminatanAvg)}</div>
-      <div class="kpi-sub">Umum: ${fmt(m.umumAvg)}</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Indeks SNBP (★)</div>
-      <div class="kpi-val">${fmt(m.weightedIndex)}</div>
-      <div class="kpi-sub">Bobot ★ ${state.settings.supportingWeight}% • Target ${Number(state.settings.targetAvg).toFixed(1)}</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Rata-Rata TKA</div>
-      <div class="kpi-val">${fmt(tka.all)}</div>
-      <div class="kpi-sub">Wajib ${fmt(tka.wajib)} / Pil ${fmt(tka.pilihan)}</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Progres Roadmap</div>
-      <div class="kpi-val">${roadmapPct}%</div>
-      <div class="kpi-sub">${doneMs}/${totalMs} milestone selesai</div>
-    </div>
-  </div>
-
-  <h2>1. Ringkasan Rata-Rata Per Semester (S1–S5)</h2>
-  <div class="sem-grid">${semCards}</div>
-
-  <h2>2. Detail Nilai Lengkap Semua Mata Pelajaran (★ = Mapel Pendukung Seleksi)</h2>
-  <table>
-    <thead>
-      <tr>
-        <th class="center">No</th>
-        <th>Mata Pelajaran</th>
-        <th class="center">Kategori</th>
-        <th class="center">S1</th>
-        <th class="center">S2</th>
-        <th class="center">S3</th>
-        <th class="center">S4</th>
-        <th class="center">S5</th>
-        <th class="center">Rentang</th>
-        <th class="center">Tren</th>
-        <th class="right">Rata-Rata</th>
-        <th class="center">Predikat</th>
-      </tr>
-    </thead>
-    <tbody>${subjectRows}</tbody>
-  </table>
-
-  <h2>3. Detail Nilai Tes Kemampuan Akademik (TKA — Skala IRT 200–800)</h2>
-  <table>
-    <thead>
-      <tr>
-        <th>Mata Uji TKA</th>
-        <th class="center">Jenis</th>
-        <th class="right">Skor TKA</th>
-        <th class="right">Rerata Nasional 2026</th>
-        <th class="right">Selisih</th>
-        <th class="center">Predikat</th>
-      </tr>
-    </thead>
-    <tbody>${tkaRows}</tbody>
-  </table>
-
-  <h2>4. Top 5 Rekomendasi Jurusan Berdasarkan Nilai</h2>
-  <table>
-    <thead>
-      <tr>
-        <th class="center">Rank</th>
-        <th>Jurusan & Mapel Pendukung</th>
-        <th class="right">Rata-Rata Pendukung</th>
-        <th class="right">Kecocokan</th>
-        <th class="center">Kategori</th>
-      </tr>
-    </thead>
-    <tbody>${majorRows}</tbody>
-  </table>
-
-  <h2>5. Target & Roadmap Kehidupan</h2>
-  ${roadmapHtml || '<p class="muted">Belum ada target roadmap.</p>'}
 </body>
 </html>`);
   win.document.close();
