@@ -36,11 +36,11 @@ export function renderAdvisor() {
 
   const badge = document.getElementById('aiKeyStatusBadge');
   if (key) {
-    badge.textContent = 'API Key Lokal Aktif';
+    badge.textContent = 'API Key Tersimpan Lokal';
     badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
   } else {
-    badge.textContent = 'Mode Backend Proxy (/api/ai)';
-    badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30';
+    badge.textContent = 'Mode Analisis Lokal (API Key Kosong)';
+    badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30';
   }
 
   const mf = state.ui.majorFilter;
@@ -177,31 +177,12 @@ export async function sendAiMessage(userText) {
   const baseUrl = (state.settings.aiBaseUrl || APP_CONFIG.defaultAiBaseUrl).replace(/\/+$/, '');
   const model = state.settings.aiModel || APP_CONFIG.defaultAiModel;
 
-  // Jika tidak ada API key lokal di browser, gunakan backend proxy /api/ai (Vercel Serverless Function)
   if (!key) {
-    try {
-      const res = await fetch('/api/ai', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model,
-          max_tokens: 700,
-          system: buildAcademicContextPrompt(),
-          messages: [{ role: 'user', content: text }]
-        })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-      state.ui.aiChat.push({ role: 'assistant', text: data.reply || buildLocalFallbackReply(text) });
-    } catch (err) {
-      state.ui.aiChat.push({
-        role: 'assistant',
-        text: `Backend AI (/api/ai) mengembalikan: ${err.message}\n\n${buildLocalFallbackReply(text)}`
-      });
-    } finally {
+    setTimeout(() => {
+      state.ui.aiChat.push({ role: 'assistant', text: buildLocalFallbackReply(text) });
       state.ui.aiLoading = false;
       renderAiChatMessages();
-    }
+    }, 350);
     return;
   }
 
