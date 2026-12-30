@@ -1,0 +1,263 @@
+import { APP_CONFIG } from '../config.js';
+import { MAJOR_PROFILES } from '../constants.js';
+import { state, saveState, getLocalAiKey, setLocalAiKey } from '../state.js';
+import { calcOverallMetrics, calcSubjectStats, calcTkaStats, fmt, escapeHtml } from '../utils.js';
+import { showToast } from '../ui.js';
+
+export function calcMajorMatches() {
+  const overall = calcOverallMetrics(0).overallAvg || 85;
+  return MAJOR_PROFILES.map((mp) => {
+    const scores = [];
+    const details = [];
+    mp.supportingIds.forEach((sid) => {
+      const subj = state.subjects.find((s) => s.id === sid);
+      if (!subj) return;
+      const st = calcSubjectStats(subj);
+      if (st.avg !== null) {
+        scores.push(st.avg);
+        details.push({ name: subj.name, avg: st.avg });
+      }
+    });
+    const supAvg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : overall;
+    const matchScore = Math.min(99, Math.round(supAvg * 0.65 + overall * 0.35));
+    let tier = { label: 'Alternatif', cls: 'bg-slate-800 text-slate-300 border border-slate-700' };
+    if (matchScore >= 88) tier = { label: 'Sangat Cocok', cls: 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35' };
+    else if (matchScore >= 85) tier = { label: 'Potensial Kuat', cls: 'bg-indigo-500/20 text-indigo-300 border border-indigo-400/35' };
+    return { ...mp, supAvg, matchScore, details, tier };
+  }).sort((a, b) => b.matchScore - a.matchScore);
+}
+
+export function renderAdvisor() {
+  const key = getLocalAiKey();
+  document.getElementById('aiBaseUrlInput').value = state.settings.aiBaseUrl || APP_CONFIG.defaultAiBaseUrl;
+  document.getElementById('aiModelSelect').value = state.settings.aiModel || APP_CONFIG.defaultAiModel;
+  document.getElementById('aiApiKeyInput').value = key;
+  document.getElementById('aiActiveModelLabel').textContent = state.settings.aiModel || APP_CONFIG.defaultAiModel;
+
+  const badge = document.getElementById('aiKeyStatusBadge');
+  if (key) {
+    badge.textContent = 'API Key Tersimpan Lokal';
+    badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+  } else {
+    badge.textContent = 'Mode Analisis Lokal (API Key Kosong)';
+    badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30';
+  }
+
+  const mf = state.ui.majorFilter;
+  document.querySelectorAll('.major-filter-btn').forEach((btn) => {
+    if (btn.dataset.majorFilter === mf) {
+      btn.className = 'major-filter-btn px-3 py-1.5 rounded-full text-xs font-bold accent-btn text-white';
+    } else {
+      btn.className = 'major-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white';
+    }
+  });
+
+  const matches = calcMajorMatches().filter((m) => mf === 'all' || m.cluster === mf);
+  document.getElementById('majorRecommendationsGrid').innerHTML = matches
+    .map(
+      (m, idx) => `
+    <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3 border-l-4 ${idx === 0 ? 'border-l-emerald-400' : 'border-l-indigo-400/70'}">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${m.tier.cls}">${m.tier.label}</span>
+            <span class="text-[11px] text-slate-400 font-semibold">${escapeHtml(m.cluster)}</span>
+          </div>
+          <h4 class="font-extrabold text-white text-base mt-1">${escapeHtml(m.name)}</h4>
+          <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(m.note)}</p>
+        </div>
+        <div class="sm:text-right shrink-0">
+          <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Kecocokan</p>
+          <p class="text-2xl font-black font-mono-code text-emerald-300">${m.matchScore}%</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5">
+        ${m.details
+          .map(
+            (d) => `
+          <span class="px-2 py-0.5 rounded-lg bg-slate-900/80 border border-slate-700/70 text-[11px] text-slate-300">
+            ${escapeHtml(d.name)}: <strong class="font-mono-code text-sky-300">${fmt(d.avg)}</strong>
+          </span>
+        `
+          )
+          .join('')}
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+        <p class="text-[11px] text-slate-400"><strong class="text-slate-300">Karir:</strong> ${escapeHtml(m.careers)}</p>
+        <button type="button" data-ask-major="${escapeHtml(m.name)}" class="px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/35 text-indigo-200 text-xs font-bold shrink-0 transition-colors">
+          Tanya AI →
+        </button>
+      </div>
+    </div>
+  `
+    )
+    .join('');
+
+  renderAiChatMessages();
+}
+
+export function renderAiChatMessages() {
+  const box = document.getElementById('aiChatMessages');
+  box.innerHTML = state.ui.aiChat
+    .map((msg) => {
+      const isUser = msg.role === 'user';
+      return `
+      <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+        <div class="max-w-[88%] rounded-2xl px-3.5 py-2.5 leading-relaxed whitespace-pre-line ${isUser ? 'accent-btn text-white font-medium' : 'bg-slate-900/85 border border-slate-700/70 text-slate-200'}">
+          ${escapeHtml(msg.text)}
+        </div>
+      </div>
+    `;
+    })
+    .join('');
+
+  if (state.ui.aiLoading) {
+    box.innerHTML += `
+      <div class="flex justify-start">
+        <div class="rounded-2xl px-3.5 py-2.5 bg-slate-900/85 border border-slate-700/70 text-indigo-300 text-xs font-mono-code animate-pulse">
+          Menganalisis data rapor & jurusan...
+        </div>
+      </div>
+    `;
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+function buildAcademicContextPrompt() {
+  const m = calcOverallMetrics(0);
+  const tka = calcTkaStats();
+  const majors = calcMajorMatches()
+    .slice(0, 4)
+    .map((x) => `${x.name} (${x.matchScore}%)`)
+    .join(', ');
+  const top3 = m.ranked
+    .slice(0, 3)
+    .map((x) => `${x.name} (${fmt(x.stats.avg)})`)
+    .join(', ');
+  const bot3 = m.ranked
+    .slice(-3)
+    .reverse()
+    .map((x) => `${x.name} (${fmt(x.stats.avg)})`)
+    .join(', ');
+
+  return `Data Akademik Fathur saat ini:
+- Rata-rata Rapor S1–S5: ${fmt(m.overallAvg)} (Tren: ${m.overallTrend !== null ? (m.overallTrend >= 0 ? '+' : '') + m.overallTrend.toFixed(2) : '—'})
+- Rata-rata Peminatan S3–S5: ${fmt(m.peminatanAvg)}
+- 3 Mapel Terkuat: ${top3 || '—'}
+- 3 Mapel Terlemah: ${bot3 || '—'}
+- Rata-rata TKA (skala 200-800): ${fmt(tka.all)}
+- Top Rekomendasi Jurusan: ${majors}
+Jawab singkat, konkret, terstruktur, dan personal dalam Bahasa Indonesia.`;
+}
+
+function buildLocalFallbackReply(userText) {
+  const m = calcOverallMetrics(0);
+  const topMajors = calcMajorMatches().slice(0, 3);
+  const best = m.ranked[0];
+  const worst = m.ranked[m.ranked.length - 1];
+  return (
+    `[Analisis Lokal Fathur OS — tempel API key di Pengaturan API AI untuk jawaban langsung dari ${state.settings.aiModel}]\n\n` +
+    `Berdasarkan data rapor aslimu (Rata-rata ${fmt(m.overallAvg)}, Peminatan ${fmt(m.peminatanAvg)}):\n` +
+    `1. Top 3 Jurusan paling cocok: ${topMajors.map((x) => `${x.name} (${x.matchScore}%)`).join(', ')}.\n` +
+    `2. Kekuatan utama: ${best ? `${best.name} (${fmt(best.stats.avg)})` : '—'}. Prioritas perbaikan Semester 5: ${worst ? `${worst.name} (${fmt(worst.stats.avg)})` : '—'}.\n` +
+    `3. Untuk pertanyaanmu ("${userText.slice(0, 70)}${userText.length > 70 ? '...' : ''}"), fokuskan menjaga tren naik di Semester 5 terutama pada mapel pendukung ★ serta lengkapi nilai TKA (target Istimewa ≥ 725,00).`
+  );
+}
+
+export async function sendAiMessage(userText) {
+  const text = userText.trim();
+  if (!text || state.ui.aiLoading) return;
+  state.ui.aiChat.push({ role: 'user', text });
+  state.ui.aiLoading = true;
+  renderAiChatMessages();
+
+  const key = getLocalAiKey().trim();
+  const baseUrl = (state.settings.aiBaseUrl || APP_CONFIG.defaultAiBaseUrl).replace(/\/+$/, '');
+  const model = state.settings.aiModel || APP_CONFIG.defaultAiModel;
+
+  if (!key) {
+    setTimeout(() => {
+      state.ui.aiChat.push({ role: 'assistant', text: buildLocalFallbackReply(text) });
+      state.ui.aiLoading = false;
+      renderAiChatMessages();
+    }, 350);
+    return;
+  }
+
+  try {
+    const res = await fetch(`${baseUrl}/v1/messages`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        Authorization: `Bearer ${key}`,
+        'anthropic-version': '2023-06-01'
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 700,
+        system: buildAcademicContextPrompt(),
+        messages: [{ role: 'user', content: text }]
+      })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const reply = data?.content?.[0]?.text || data?.choices?.[0]?.message?.content || JSON.stringify(data);
+    state.ui.aiChat.push({ role: 'assistant', text: reply });
+  } catch (err) {
+    state.ui.aiChat.push({
+      role: 'assistant',
+      text: `Endpoint AI (${baseUrl}) tidak bisa diakses langsung dari browser (${err.message} — biasanya kebijakan CORS atau key tidak valid).\n\n${buildLocalFallbackReply(text)}`
+    });
+  } finally {
+    state.ui.aiLoading = false;
+    renderAiChatMessages();
+  }
+}
+
+export function initAdvisorListeners() {
+  document.getElementById('toggleAiConfigBtn').addEventListener('click', () => {
+    document.getElementById('aiConfigPanel').classList.toggle('hidden');
+  });
+  document.getElementById('saveAiConfigBtn').addEventListener('click', () => {
+    state.settings.aiBaseUrl = document.getElementById('aiBaseUrlInput').value.trim() || APP_CONFIG.defaultAiBaseUrl;
+    state.settings.aiModel = document.getElementById('aiModelSelect').value.trim() || APP_CONFIG.defaultAiModel;
+    state.settings.aiModelCustom = true;
+    setLocalAiKey(document.getElementById('aiApiKeyInput').value.trim());
+    saveState();
+    renderAdvisor();
+    showToast('Konfigurasi AI disimpan lokal di browser!', 'success');
+  });
+  document.querySelectorAll('.major-filter-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.ui.majorFilter = btn.dataset.majorFilter;
+      renderAdvisor();
+    });
+  });
+  document.getElementById('majorRecommendationsGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-ask-major]');
+    if (!btn) return;
+    const majorName = btn.dataset.askMajor;
+    sendAiMessage(
+      `Analisis peluang dan strategi saya untuk masuk jurusan ${majorName} berdasarkan nilai rapor S1–S5 dan TKA saya.`
+    );
+  });
+  document.querySelectorAll('.ai-quick-btn').forEach((btn) => {
+    btn.addEventListener('click', () => sendAiMessage(btn.dataset.quickPrompt));
+  });
+  document.getElementById('aiChatForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('aiChatInput');
+    const txt = inp.value;
+    inp.value = '';
+    sendAiMessage(txt);
+  });
+  document.getElementById('clearAiChatBtn').addEventListener('click', () => {
+    state.ui.aiChat = [
+      { role: 'assistant', text: 'Riwayat chat dibersihkan. Silakan tanya strategi jurusan, SNBP, rapor, atau TKA!' }
+    ];
+    renderAiChatMessages();
+  });
+}

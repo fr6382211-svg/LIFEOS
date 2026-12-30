@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fathur Life OS v2.0 — Personal Operating System</title>
+  <meta name="description" content="Personal Operating System untuk mengelola nilai rapor Semester 1–5, mapel peminatan, nilai TKA, simulasi SNBP, rekomendasi jurusan, AI Advisor, roadmap, dan sinkronisasi Supabase." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body data-theme="nebula" class="pb-24 md:pb-24">
+
+  <!-- Ambient Animated OS Wallpaper -->
+  <div class="os-wallpaper">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="os-grid"></div>
+  </div>
+
+  <!-- ==================== TOP OS MENU BAR (HUD) ==================== -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-slate-700/50 px-3 sm:px-5 py-2.5">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <!-- Left: OS Brand & Window Title -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobileMenuBtn" type="button" class="md:hidden p-1.5 rounded-lg bg-slate-800/80 text-slate-200 hover:bg-slate-700" aria-label="Buka Menu">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+        <div class="w-8 h-8 rounded-xl accent-btn flex items-center justify-center font-black text-xs text-white tracking-tight shrink-0">
+          FL
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-sm text-white tracking-tight truncate">FATHUR OS</h1>
+            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">v2.0</span>
+          </div>
+          <p id="activeAppSubtitle" class="text-[11px] text-slate-400 truncate">Command Center</p>
+        </div>
+      </div>
+
+      <!-- Center: Live OS Clock & Quick Spotlight Trigger -->
+      <div class="hidden lg:flex items-center gap-3">
+        <button id="openSpotlightBtn" type="button" class="flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-slate-900/70 border border-slate-700/70 hover:border-indigo-400/60 text-slate-300 text-xs transition-colors">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span>Spotlight OS — Cari modul atau aksi...</span>
+          <kbd class="px-1.5 py-0.5 text-[10px] font-mono-code bg-slate-800 rounded border border-slate-700 text-slate-400">Ctrl K</kbd>
+        </button>
+        <div class="px-3 py-1.5 rounded-xl bg-slate-900/60 border border-slate-700/60 flex items-center gap-2 text-xs">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-indigo-400"></i>
+          <span id="osClockText" class="font-mono-code font-bold text-slate-100">00:00:00</span>
+          <span id="osDateText" class="text-slate-400 hidden xl:inline"></span>
+        </div>
+      </div>
+
+      <!-- Right: Focus Timer Pill, Theme Switcher, Cloud Status -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="toggleTimerPopoverBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/70 text-xs font-mono-code font-semibold text-emerald-300 flex items-center gap-1.5 transition-colors" title="Timer Fokus Pomodoro">
+          <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+          <span id="miniTimerDisplay">25:00</span>
+        </button>
+
+        <div class="hidden sm:flex items-center gap-1 px-2 py-1.5 rounded-xl bg-slate-900/70 border border-slate-700/70" title="Ganti Tema Wallpaper OS">
+          <button type="button" data-set-theme="nebula" class="theme-dot w-3.5 h-3.5 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 ring-2 ring-white/80" aria-label="Tema Nebula"></button>
+          <button type="button" data-set-theme="emerald" class="theme-dot w-3.5 h-3.5 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-500 opacity-70 hover:opacity-100" aria-label="Tema Cyber Emerald"></button>
+          <button type="button" data-set-theme="ocean" class="theme-dot w-3.5 h-3.5 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 opacity-70 hover:opacity-100" aria-label="Tema Deep Ocean"></button>
+          <button type="button" data-set-theme="crimson" class="theme-dot w-3.5 h-3.5 rounded-full bg-gradient-to-br from-rose-500 to-orange-500 opacity-70 hover:opacity-100" aria-label="Tema Solar Flare"></button>
+        </div>
+
+        <button id="quickSyncBtn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition-colors">
+          <span id="sidebarSyncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="sidebarSyncText" class="hidden sm:inline">Lokal</span>
+          <i data-lucide="cloud-upload" class="w-3.5 h-3.5 text-indigo-300"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Pomodoro Timer Popover -->
+  <div id="timerPopover" class="hidden fixed top-14 right-4 z-50 w-72 glass-panel rounded-2xl p-4 border border-slate-600/60 shadow-2xl fade-in">
+    <div class="flex items-center justify-between mb-3">
+      <span class="text-xs font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+        <i data-lucide="flame" class="w-3.5 h-3.5"></i> Mode Fokus OS
+      </span>
+      <button id="closeTimerPopoverBtn" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div class="text-center py-3 rounded-xl bg-slate-950/60 border border-slate-800">
+      <p id="timerModeLabel" class="text-[11px] text-slate-400 uppercase tracking-widest">Sesi Belajar</p>
+      <p id="bigTimerDisplay" class="text-4xl font-mono-code font-extrabold text-white mt-1">25:00</p>
+    </div>
+    <div class="grid grid-cols-2 gap-2 mt-3">
+      <button id="timerModeFocusBtn" type="button" class="py-1.5 rounded-lg text-xs font-semibold bg-indigo-500/25 text-indigo-200 border border-indigo-400/40">Fokus 25m</button>
+      <button id="timerModeBreakBtn" type="button" class="py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">Rehat 5m</button>
+    </div>
+    <div class="flex gap-2 mt-3">
+      <button id="timerStartPauseBtn" type="button" class="flex-1 py-2 rounded-xl accent-btn text-white text-xs font-bold">Mulai</button>
+      <button id="timerResetBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">Reset</button>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobileDrawerOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden md:hidden"></div>
+  <aside id="mobileDrawer" class="fixed top-0 left-0 h-full w-64 glass-panel border-r border-slate-700/70 z-50 p-4 flex flex-col transform -translate-x-full transition-transform duration-200 md:hidden">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-700/60">
+      <span class="font-extrabold text-white text-sm">FATHUR OS v2.0</span>
+      <button id="closeMobileMenuBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div class="mt-4 space-y-1.5 flex-1">
+      <button type="button" data-view="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-slate-800/80"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Command Center</span></button>
+      <button type="button" data-view="rapor" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-slate-800/80"><i data-lucide="book-open-check" class="w-4 h-4"></i><span>Rapor S1–S5</span></button>
+      <button type="button" data-view="analisis" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-slate-800/80"><i data-lucide="radar" class="w-4 h-4"></i><span>Analisis & Simulasi</span></button>
+      <button type="button" data-view="advisor" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-slate-800/80"><i data-lucide="bot" class="w-4 h-4"></i><span>AI & Jurusan</span></button>
+      <button type="button" data-view="roadmap" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-slate-800/80"><i data-lucide="compass" class="w-4 h-4"></i><span>Target & Roadmap</span></button>
+      <button type="button" data-view="supabase" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-slate-800/80"><i data-lucide="database" class="w-4 h-4"></i><span>Supabase & Backup</span></button>
+    </div>
+    <div class="pt-3 border-t border-slate-700/60">
+      <p class="text-[11px] text-slate-400 mb-2">Tema OS</p>
+      <div class="flex items-center gap-2">
+        <button type="button" data-set-theme="nebula" class="theme-dot w-5 h-5 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500"></button>
+        <button type="button" data-set-theme="emerald" class="theme-dot w-5 h-5 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-500"></button>
+        <button type="button" data-set-theme="ocean" class="theme-dot w-5 h-5 rounded-full bg-gradient-to-br from-sky-400 to-blue-600"></button>
+        <button type="button" data-set-theme="crimson" class="theme-dot w-5 h-5 rounded-full bg-gradient-to-br from-rose-500 to-orange-500"></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN OS WORKSPACE ==================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-5 space-y-5">
+
+    <!-- Sample Data Notice Banner -->
+    <div id="sampleBanner" class="glass-card rounded-2xl p-3.5 sm:px-5 border-l-4 border-l-indigo-400 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="p-2 rounded-xl bg-indigo-500/20 text-indigo-300 shrink-0">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-200">
+          <span class="font-bold text-white">Mode Simulasi Contoh Aktif</span> — grafik & HUD langsung menyala. Ubah nilainya di modul <span class="font-semibold text-indigo-300">Rapor S1–S5</span> atau kosongkan semua angka untuk mulai dari nol.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="bannerClearGradesBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 border border-slate-600/70 text-slate-200 text-xs font-semibold transition-colors">
+          Kosongkan Nilai
+        </button>
+        <button id="bannerDismissBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800" aria-label="Tutup banner">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 1: COMMAND CENTER (DASHBOARD) ==================== -->
+    <section id="view-dashboard" class="view-section fade-in space-y-5">
+      <div class="glass-panel rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-indigo-500/15 blur-3xl pointer-events-none"></div>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+          <div class="flex items-center gap-4">
+            <div class="relative shrink-0">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl accent-btn flex items-center justify-center text-white font-black text-2xl sm:text-3xl shadow-lg">
+                FR
+              </div>
+              <span class="absolute -bottom-1.5 -right-1.5 px-2 py-0.5 rounded-lg bg-emerald-500 text-slate-950 text-[10px] font-black uppercase shadow">ONLINE</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="osGreetingBadge" class="text-xs font-semibold text-indigo-300">Selamat Datang Kembali</span>
+                <span id="osRankBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">A-Tier Architect</span>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight mt-0.5">Muhammad Fathur Rahman</h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">Pusat kendali nilai rapor Semester 1–5, peminatan Semester 3–5, dan roadmap masa depan.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-4">
+            <div class="flex items-center gap-3.5 px-4 py-3 rounded-2xl bg-slate-900/75 border border-slate-700/70">
+              <div class="relative w-14 h-14 shrink-0">
+                <svg class="w-14 h-14 -rotate-90" viewBox="0 0 64 64">
+                  <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="6" />
+                  <circle id="powerRingCircle" cx="32" cy="32" r="26" fill="none" stroke="url(#powerGrad)" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" />
+                  <defs>
+                    <linearGradient id="powerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#38bdf8" />
+                      <stop offset="100%" stop-color="#a855f7" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <span id="powerRingScore" class="absolute inset-0 flex items-center justify-center text-xs font-extrabold text-white">—</span>
+              </div>
+              <div>
+                <p class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Life OS Score</p>
+                <p id="powerRingSub" class="text-xs text-slate-300 mt-0.5">Gabungan Rapor & Target</p>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <button type="button" data-goto="rapor" class="goto-btn px-4 py-2 rounded-xl accent-btn text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                <i data-lucide="pencil-line" class="w-3.5 h-3.5"></i> Input Nilai Rapor
+              </button>
+              <div class="flex gap-2">
+                <button id="heroOpenTkaBtn" type="button" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+                  <i data-lucide="file-badge" class="w-3.5 h-3.5"></i> Nilai TKA
+                </button>
+                <button type="button" data-goto="analisis" class="goto-btn px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                  <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Simulasi Target
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Neon KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="glass-card kpi-hover rounded-2xl p-5 border-t-2 border-t-indigo-400">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Rata-Rata Total (S1–S5)</span>
+            <div class="p-2 rounded-xl bg-indigo-500/20 text-indigo-300"><i data-lucide="award" class="w-4 h-4"></i></div>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2.5">
+            <span id="kpiOverallAvg" class="text-3xl font-black text-white font-mono-code">—</span>
+            <span id="kpiTrendBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">—</span>
+          </div>
+          <p id="kpiOverallSub" class="text-xs text-slate-400 mt-1.5">Dari semua mapel yang terisi</p>
+        </div>
+
+        <div class="glass-card kpi-hover rounded-2xl p-5 border-t-2 border-t-fuchsia-400">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Peminatan (S3–S5)</span>
+            <div class="p-2 rounded-xl bg-fuchsia-500/20 text-fuchsia-300"><i data-lucide="cpu" class="w-4 h-4"></i></div>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2.5">
+            <span id="kpiPeminatanAvg" class="text-3xl font-black text-white font-mono-code">—</span>
+            <span id="kpiPeminatanCount" class="text-[11px] font-bold text-fuchsia-300 bg-fuchsia-500/20 px-2 py-0.5 rounded-full">0 mapel</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1.5">Khusus semester 3 sampai 5</p>
+        </div>
+
+        <div class="glass-card kpi-hover rounded-2xl p-5 border-t-2 border-t-emerald-400">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Terkuat & Terlemah</span>
+            <div class="p-2 rounded-xl bg-emerald-500/20 text-emerald-300"><i data-lucide="bar-chart-3" class="w-4 h-4"></i></div>
+          </div>
+          <div class="mt-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-emerald-300 font-semibold truncate max-w-[145px]" id="kpiBestSubj">—</span>
+              <span class="font-mono-code font-bold text-emerald-300" id="kpiBestVal">—</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-rose-300 font-semibold truncate max-w-[145px]" id="kpiWorstSubj">—</span>
+              <span class="font-mono-code font-bold text-rose-300" id="kpiWorstVal">—</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-2">Rata-rata lintas semester</p>
+        </div>
+
+        <div class="glass-card kpi-hover rounded-2xl p-5 border-t-2 border-t-amber-400">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Progres Roadmap</span>
+            <div class="p-2 rounded-xl bg-amber-500/20 text-amber-300"><i data-lucide="target" class="w-4 h-4"></i></div>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2.5">
+            <span id="kpiRoadmapPct" class="text-3xl font-black text-white font-mono-code">0%</span>
+            <span id="kpiRoadmapCounts" class="text-xs font-medium text-slate-400">0/0 milestone</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full mt-2.5 overflow-hidden">
+            <div id="kpiRoadmapBar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TKA Summary Strip -->
+      <div class="glass-card rounded-2xl p-4 sm:px-5 border-l-4 border-l-cyan-400 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="p-2.5 rounded-xl bg-cyan-500/20 text-cyan-300 shrink-0">
+            <i data-lucide="file-badge" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-bold text-white text-sm sm:text-base">Tes Kemampuan Akademik (TKA)</h3>
+              <span id="dashTkaPredikatBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Belum Diisi</span>
+            </div>
+            <p id="dashTkaSub" class="text-xs text-slate-400 mt-0.5">Skala IRT 200–800 (Kepmendikdasmen 56/2026) • Istimewa ≥ 725,00 per mata uji</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+          <div class="text-left sm:text-right">
+            <p class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Rata-Rata TKA</p>
+            <p id="dashTkaAvg" class="text-xl font-black font-mono-code text-cyan-300">—</p>
+          </div>
+          <div class="text-left sm:text-right">
+            <p class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Wajib / Pilihan</p>
+            <p id="dashTkaSplit" class="text-sm font-bold font-mono-code text-slate-200">— / —</p>
+          </div>
+          <button id="dashOpenTkaBtn" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition-colors">
+            Kelola Nilai TKA →
+          </button>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-bold text-white text-base flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                Tren Nilai Rapor (Semester 1–5)
+              </h3>
+              <p class="text-xs text-slate-400">Rata-rata semua mapel vs mapel peminatan (S3–S5)</p>
+            </div>
+            <span id="chartTargetBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-400/30 self-start sm:self-auto">Target: 90.0</span>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-bold text-white text-base flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-fuchsia-400"></span>
+                Distribusi per Mapel
+              </h3>
+              <p class="text-xs text-slate-400">Peringkat performa mata pelajaran</p>
+            </div>
+            <select id="dashBarFilter" class="text-xs border border-slate-700 rounded-xl px-2.5 py-1.5 bg-slate-900/90 text-slate-200 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">Semua (S1–S5)</option>
+              <option value="1">Semester 1</option>
+              <option value="2">Semester 2</option>
+              <option value="3">Semester 3</option>
+              <option value="4">Semester 4</option>
+              <option value="5">Semester 5</option>
+              <option value="peminatan">Khusus Peminatan</option>
+            </select>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="subjectBarChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Semester Matrix Cards & Roadmap Preview -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 glass-card rounded-2xl p-5">
+          <h3 class="font-bold text-white text-base mb-3.5 flex items-center gap-2">
+            <i data-lucide="activity" class="w-4 h-4 text-sky-400"></i>
+            <span>Telemetry Semester 1–5</span>
+          </h3>
+          <div id="dashSemesterGrid" class="grid grid-cols-5 gap-2 text-center"></div>
+          <div id="dashInsightBox" class="mt-4 p-3.5 rounded-xl bg-slate-900/75 border border-slate-700/60 text-xs sm:text-sm text-slate-300 leading-relaxed"></div>
+        </div>
+
+        <div class="lg:col-span-6 glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3.5">
+            <h3 class="font-bold text-white text-base flex items-center gap-2">
+              <i data-lucide="compass" class="w-4 h-4 text-amber-400"></i>
+              <span>Misi Roadmap Aktif</span>
+            </h3>
+            <button type="button" data-goto="roadmap" class="goto-btn text-xs font-bold text-indigo-300 hover:text-indigo-200">Buka Roadmap →</button>
+          </div>
+          <div id="dashActiveGoals" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: INPUT NILAI RAPOR ==================== -->
+    <section id="view-rapor" class="view-section hidden fade-in space-y-5">
+      <div class="glass-panel rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="hidden sm:flex items-center gap-1.5 mr-1">
+            <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+          </div>
+          <div>
+            <h2 class="text-xl font-extrabold text-white tracking-tight">Modul Rapor Akademik (Semester 1–5)</h2>
+            <p class="text-xs text-slate-400">Semester 1–2 berisi mapel umum; Semester 3–5 membuka slot mapel peminatan/pilihan.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="openAddSubjectModalBtn" type="button" class="px-3.5 py-2 rounded-xl accent-btn text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Tambah Mapel
+          </button>
+          <button id="clearAllGradesBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-rose-500/20 hover:text-rose-300 border border-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+            <i data-lucide="eraser" class="w-4 h-4"></i> Reset Nilai
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-2 flex flex-wrap gap-1.5">
+        <button type="button" data-sem="1" class="sem-tab flex-1 min-w-[90px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 transition-all">Semester 1</button>
+        <button type="button" data-sem="2" class="sem-tab flex-1 min-w-[90px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 transition-all">Semester 2</button>
+        <button type="button" data-sem="3" class="sem-tab flex-1 min-w-[115px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 transition-all">Sem 3 <span class="text-[10px] opacity-80">✦ Peminatan</span></button>
+        <button type="button" data-sem="4" class="sem-tab flex-1 min-w-[115px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 transition-all">Sem 4 <span class="text-[10px] opacity-80">✦ Peminatan</span></button>
+        <button type="button" data-sem="5" class="sem-tab flex-1 min-w-[110px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 transition-all">Sem 5 <span class="text-[10px] opacity-80">✦ Peminatan</span></button>
+        <button type="button" data-sem="tka" class="sem-tab flex-1 min-w-[110px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-cyan-300 hover:bg-slate-800/80 transition-all">Nilai TKA <span class="text-[10px] opacity-80">✦</span></button>
+        <button type="button" data-sem="matrix" class="sem-tab flex-1 min-w-[105px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 transition-all">Rekap Matrix</button>
+      </div>
+
+      <div id="semSummaryBar" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="glass-card rounded-xl px-4 py-3 flex items-center justify-between border-l-2 border-l-indigo-400">
+          <span class="text-xs font-medium text-slate-400">Rata-Rata Semester Ini</span>
+          <span id="semAvgTotal" class="text-xl font-extrabold font-mono-code text-white">—</span>
+        </div>
+        <div class="glass-card rounded-xl px-4 py-3 flex items-center justify-between border-l-2 border-l-sky-400">
+          <span class="text-xs font-medium text-slate-400">Rata-Rata Mapel Umum</span>
+          <span id="semAvgUmum" class="text-xl font-bold font-mono-code text-sky-300">—</span>
+        </div>
+        <div class="glass-card rounded-xl px-4 py-3 flex items-center justify-between border-l-2 border-l-fuchsia-400">
+          <span class="text-xs font-medium text-slate-400">Rata-Rata Peminatan</span>
+          <span id="semAvgPeminatan" class="text-xl font-bold font-mono-code text-fuchsia-300">—</span>
+        </div>
+      </div>
+
+      <div id="singleSemesterContainer" class="space-y-5">
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-900/70 border-b border-slate-700/60 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+              <h3 class="font-bold text-sm text-white">Mata Pelajaran Umum</h3>
+            </div>
+            <span class="text-xs text-slate-400 font-mono-code">0 – 100</span>
+          </div>
+          <div id="umumSubjectsList" class="divide-y divide-slate-800/80"></div>
+        </div>
+
+        <div id="peminatanSectionCard" class="glass-card rounded-2xl overflow-hidden border border-fuchsia-500/30">
+          <div class="px-5 py-3.5 bg-fuchsia-950/35 border-b border-fuchsia-500/25 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-fuchsia-400"></span>
+              <h3 class="font-bold text-sm text-fuchsia-200">Mata Pelajaran Peminatan / Pilihan (Semester 3–5)</h3>
+            </div>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300 font-semibold">Slot Spesialisasi</span>
+          </div>
+          <div id="peminatanSubjectsList" class="divide-y divide-slate-800/80"></div>
+        </div>
+
+        <div id="noPeminatanNotice" class="hidden glass-card rounded-2xl p-4 border-dashed border-slate-600/70 text-center text-xs sm:text-sm text-slate-400">
+          Slot mata pelajaran peminatan/pilihan aktif mulai <strong class="text-fuchsia-300">Semester 3, 4, dan 5</strong>.
+        </div>
+      </div>
+
+      <!-- Nilai TKA Container -->
+      <div id="tkaContainer" class="hidden space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="glass-card rounded-xl px-4 py-3 flex items-center justify-between border-l-2 border-l-cyan-400">
+            <span class="text-xs font-medium text-slate-400">Rata-Rata TKA Total</span>
+            <span id="tkaAvgTotal" class="text-xl font-extrabold font-mono-code text-cyan-300">—</span>
+          </div>
+          <div class="glass-card rounded-xl px-4 py-3 flex items-center justify-between border-l-2 border-l-sky-400">
+            <span class="text-xs font-medium text-slate-400">Rata-Rata 3 Mapel Wajib</span>
+            <span id="tkaAvgWajib" class="text-xl font-bold font-mono-code text-sky-300">—</span>
+          </div>
+          <div class="glass-card rounded-xl px-4 py-3 flex items-center justify-between border-l-2 border-l-fuchsia-400">
+            <span class="text-xs font-medium text-slate-400">Rata-Rata 2 Mapel Pilihan</span>
+            <span id="tkaAvgPilihan" class="text-xl font-bold font-mono-code text-fuchsia-300">—</span>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden border border-cyan-500/30">
+          <div class="px-5 py-3.5 bg-cyan-950/35 border-b border-cyan-500/25 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+              <h3 class="font-bold text-sm text-cyan-200">TKA — 3 Mata Pelajaran Wajib</h3>
+            </div>
+            <span class="text-[11px] text-cyan-300/80 font-mono-code">Skala IRT 200.00 – 800.00</span>
+          </div>
+          <div id="tkaWajibList" class="divide-y divide-slate-800/80"></div>
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden border border-fuchsia-500/30">
+          <div class="px-5 py-3.5 bg-fuchsia-950/35 border-b border-fuchsia-500/25 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-fuchsia-400"></span>
+              <h3 class="font-bold text-sm text-fuchsia-200">TKA — 2 Mata Pelajaran Pilihan</h3>
+            </div>
+            <span class="text-[11px] text-fuchsia-300/80">Pilih mapel sesuai ujian TKA</span>
+          </div>
+          <div id="tkaPilihanList" class="divide-y divide-slate-800/80"></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs text-slate-400 leading-relaxed">
+            <strong class="text-slate-200">Acuan Resmi TKA SMA 2026 (Kepmendikdasmen 56/2026):</strong> Skala <span class="text-cyan-300 font-mono-code">200,00–800,00</span> (IRT 2PL, bukan persentase rapor). Predikat resmi <strong class="text-emerald-300">Istimewa ≥ 725,00</strong> per mata uji; kategori estimasi: Baik (&gt;600), Memadai (&gt;400–600), Kurang (200–400). Kamu bisa ubah kategori manual agar persis dengan sertifikat TKA-mu.
+          </div>
+          <button id="resetTkaBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 border border-slate-700 text-slate-300 text-xs font-semibold shrink-0 transition-colors">
+            Kosongkan Nilai TKA
+          </button>
+        </div>
+      </div>
+
+      <!-- Matrix Rekap Table -->
+      <div id="matrixContainer" class="hidden glass-card rounded-2xl overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-900/70 border-b border-slate-700/60 flex items-center justify-between">
+          <h3 class="font-bold text-sm text-white">Matrix Lengkap Nilai Rapor (Semester 1–5)</h3>
+          <span class="text-xs text-slate-400">Pilih tab semester untuk mengedit</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-900/80 border-b border-slate-700/60 text-slate-400">
+                <th class="py-3 px-4 font-semibold">Mata Pelajaran</th>
+                <th class="py-3 px-3 font-semibold text-center">Kategori</th>
+                <th class="py-3 px-3 font-semibold text-center">S1</th>
+                <th class="py-3 px-3 font-semibold text-center">S2</th>
+                <th class="py-3 px-3 font-semibold text-center">S3</th>
+                <th class="py-3 px-3 font-semibold text-center">S4</th>
+                <th class="py-3 px-3 font-semibold text-center">S5</th>
+                <th class="py-3 px-4 font-semibold text-right">Rata-Rata</th>
+              </tr>
+            </thead>
+            <tbody id="matrixTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: ANALISIS & SIMULASI ==================== -->
+    <section id="view-analisis" class="view-section hidden fade-in space-y-5">
+      <div class="glass-panel rounded-2xl px-5 py-4 flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-1.5 mr-1">
+          <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+          <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+          <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+        </div>
+        <div>
+          <h2 class="text-xl font-extrabold text-white tracking-tight">Engine Analisis & Simulasi Target</h2>
+          <p class="text-xs text-slate-400">Pemetaan radar kekuatan akademik, evaluasi mapel terlemah, dan kalkulator bobot seleksi kuliah.</p>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-indigo-500/35 relative overflow-hidden">
+        <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-fuchsia-500/15 blur-3xl pointer-events-none"></div>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+          <div class="space-y-2 max-w-xl">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-bold">
+              <i data-lucide="cpu" class="w-3.5 h-3.5"></i> SIMULASI INDEKS SELEKSI (SNBP ENGINE)
+            </span>
+            <h3 class="text-xl font-extrabold text-white">Proyeksi Target & Bobot Mapel Pendukung</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Geser kontrol di bawah untuk menguji kombinasi bobot mapel pendukung (★) dan skenario peningkatan nilai pada Semester 5 secara real-time.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 shrink-0">
+            <div class="bg-slate-900/80 rounded-2xl p-3.5 border border-slate-700/70">
+              <p class="text-[11px] text-slate-400">Indeks Saat Ini</p>
+              <p id="simCurrentIndex" class="text-2xl font-black font-mono-code text-white mt-0.5">—</p>
+            </div>
+            <div class="bg-slate-900/80 rounded-2xl p-3.5 border border-emerald-500/30">
+              <p class="text-[11px] text-emerald-300">Proyeksi Simulasi</p>
+              <p id="simProjectedIndex" class="text-2xl font-black font-mono-code text-emerald-400 mt-0.5">—</p>
+            </div>
+            <div class="col-span-2 sm:col-span-1 bg-slate-900/80 rounded-2xl p-3.5 border border-slate-700/70">
+              <p class="text-[11px] text-slate-400">Selisih Target</p>
+              <p id="simGapText" class="text-xl font-black font-mono-code mt-1">—</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-slate-700/60 grid grid-cols-1 md:grid-cols-3 gap-5 relative z-10">
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-slate-300">Target Rata-Rata Akhir</span>
+              <span id="simTargetLabel" class="font-mono-code text-amber-300">90.0</span>
+            </div>
+            <input id="simTargetSlider" type="range" min="75" max="98" step="0.5" value="90" class="w-full accent-amber-400 cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-slate-300">Simulasi Boost Semester 5</span>
+              <span id="simBoostS5Label" class="font-mono-code text-emerald-300">+0.0 poin</span>
+            </div>
+            <input id="simBoostS5Slider" type="range" min="0" max="10" step="0.5" value="0" class="w-full accent-emerald-400 cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-slate-300">Bobot Mapel Pendukung (★)</span>
+              <span id="simWeightLabel" class="font-mono-code text-sky-300">50%</span>
+            </div>
+            <input id="simWeightSlider" type="range" min="0" max="70" step="10" value="50" class="w-full accent-sky-400 cursor-pointer" />
+          </div>
+        </div>
+        <p id="simAdviceText" class="mt-4 text-xs sm:text-sm text-slate-200 bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-3 relative z-10"></p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5">
+          <h3 class="font-bold text-white text-base mb-1 flex items-center gap-2">
+            <i data-lucide="radar" class="w-4 h-4 text-fuchsia-400"></i>
+            <span>Radar Kekuatan Akademik</span>
+          </h3>
+          <p class="text-xs text-slate-400 mb-3">Visualisasi keseimbangan 6–8 mapel utama</p>
+          <div class="relative h-72 w-full">
+            <canvas id="radarChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 glass-card rounded-2xl overflow-hidden flex flex-col">
+          <div class="px-5 py-4 bg-slate-900/60 border-b border-slate-700/60 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-white text-base">Peringkat Kekuatan Mata Pelajaran</h3>
+              <p class="text-xs text-slate-400">Diurutkan dari rata-rata tertinggi ke terendah</p>
+            </div>
+            <span class="text-xs text-amber-300 font-semibold">★ = Pendukung</span>
+          </div>
+          <div id="rankingList" class="divide-y divide-slate-800/70 max-h-[340px] overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5">
+          <h3 class="font-bold text-white text-base mb-3">Perbandingan Umum vs Peminatan vs Target</h3>
+          <div class="relative h-64 w-full">
+            <canvas id="categoryCompareChart"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5">
+          <h3 class="font-bold text-white text-base mb-3 flex items-center gap-2">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400"></i>
+            <span>Prioritas Evaluasi (3 Terendah)</span>
+          </h3>
+          <div id="weaknessActionList" class="space-y-2.5 text-xs sm:text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3B: AI ADVISOR & REKOMENDASI JURUSAN ==================== -->
+    <section id="view-advisor" class="view-section hidden fade-in space-y-5">
+      <div class="glass-panel rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="hidden sm:flex items-center gap-1.5 mr-1">
+            <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+          </div>
+          <div>
+            <h2 class="text-xl font-extrabold text-white tracking-tight">AI Advisor & Rekomendasi Jurusan</h2>
+            <p class="text-xs text-slate-400">Kecocokan jurusan otomatis dari nilai rapor & peminatan + asisten AI pribadi (LingkarMaya / Anthropic API).</p>
+          </div>
+        </div>
+        <button id="toggleAiConfigBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/70 text-slate-200 text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto transition-colors">
+          <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-300"></i> Pengaturan API AI
+        </button>
+      </div>
+
+      <div id="aiConfigPanel" class="glass-card rounded-2xl p-5 border border-amber-400/30 space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-white text-sm flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+            <span>Konfigurasi Endpoint AI (API Key Disimpan Lokal di Browser Saja)</span>
+          </h3>
+          <span id="aiKeyStatusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">API Key Belum Diisi</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label for="aiBaseUrlInput" class="block text-[11px] font-semibold text-slate-400 mb-1">ANTHROPIC_BASE_URL</label>
+            <input id="aiBaseUrlInput" type="url" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-950/80 border border-slate-700 text-slate-100 font-mono-code focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="aiModelSelect" class="block text-[11px] font-semibold text-slate-400 mb-1">Model AI (Bisa pilih atau ketik slug)</label>
+            <input id="aiModelSelect" list="aiModelPresets" type="text" placeholder="deepseek-v4-flash" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-950/90 border border-slate-700 text-slate-100 font-mono-code focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <datalist id="aiModelPresets">
+              <option value="deepseek-v4-flash">DeepSeek Hemat Flash V4 (Default)</option>
+              <option value="deepseek-flash-v4">DeepSeek Flash V4 (Alternatif Slug)</option>
+              <option value="deepseek-v4">DeepSeek V4</option>
+              <option value="glm-5.3-flash">GLM 5.3 Flash (Hemat)</option>
+              <option value="claude-sonnet-5">Claude Sonnet 5</option>
+            </datalist>
+          </div>
+          <div>
+            <label for="aiApiKeyInput" class="block text-[11px] font-semibold text-slate-400 mb-1">TOKEN_AI_LINGKARMAYA_API_KEY</label>
+            <div class="flex gap-1.5">
+              <input id="aiApiKeyInput" type="password" placeholder="Tempel sk-... di sini" class="flex-1 min-w-0 px-3 py-2 text-xs rounded-xl bg-slate-950/80 border border-slate-700 text-slate-100 font-mono-code focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button id="saveAiConfigBtn" type="button" class="px-3 py-2 rounded-xl accent-btn text-white text-xs font-bold shrink-0">Simpan</button>
+            </div>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400">
+          Demi keamanan, API key hanya disimpan di <code class="text-slate-300">localStorage</code> browser perangkat ini dan <strong>tidak ikut dikirim</strong> saat Push ke Supabase atau Ekspor JSON. Jika API key kosong atau terhalang CORS browser, asisten otomatis memakai mode analisis lokal berbasis datamu.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div class="xl:col-span-7 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-white text-base flex items-center gap-2">
+                <i data-lucide="graduation-cap" class="w-4 h-4 text-fuchsia-400"></i>
+                <span>Rekomendasi Jurusan Kuliah</span>
+              </h3>
+              <p class="text-xs text-slate-400">Dihitung otomatis dari rata-rata mapel pendukung (Kepmendikdasmen 102/M/2025) & tren nilai rapormu.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-major-filter="all" class="major-filter-btn px-3 py-1.5 rounded-full text-xs font-bold accent-btn text-white">Semua</button>
+            <button type="button" data-major-filter="Teknologi" class="major-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white">Teknologi & Data</button>
+            <button type="button" data-major-filter="Bisnis" class="major-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white">Bisnis & Manajemen</button>
+            <button type="button" data-major-filter="Teknik" class="major-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white">Teknik</button>
+            <button type="button" data-major-filter="Sosial" class="major-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white">Sosial & Bahasa</button>
+          </div>
+
+          <div id="majorRecommendationsGrid" class="space-y-3"></div>
+        </div>
+
+        <div class="xl:col-span-5 glass-card rounded-2xl flex flex-col overflow-hidden border border-indigo-500/30 min-h-[520px] max-h-[680px]">
+          <div class="px-4 py-3.5 bg-slate-900/80 border-b border-slate-700/60 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl accent-btn flex items-center justify-center text-white">
+                <i data-lucide="bot" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-white text-sm">Fathur AI Advisor</h3>
+                <p id="aiActiveModelLabel" class="text-[11px] text-indigo-300 font-mono-code">deepseek-v4-flash</p>
+              </div>
+            </div>
+            <button id="clearAiChatBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold">Reset Chat</button>
+          </div>
+
+          <div class="px-3.5 py-2.5 bg-slate-950/40 border-b border-slate-800/80 flex flex-wrap gap-1.5">
+            <button type="button" data-quick-prompt="Analisis peluang SNBP berdasarkan nilai rapor S1–S5 dan rekomendasikan 2 pilihan jurusan terbaik untukku." class="ai-quick-btn px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-[11px] text-indigo-200 font-medium transition-colors">Analisis Peluang SNBP</button>
+            <button type="button" data-quick-prompt="Bandingkan kecocokan S1 Sistem Informasi vs S1 Teknik Informatika vs S1 Kewirausahaan berdasarkan nilai mapelku." class="ai-quick-btn px-2.5 py-1 rounded-lg bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-400/30 text-[11px] text-fuchsia-200 font-medium transition-colors">Bandingkan 3 Jurusan</button>
+            <button type="button" data-quick-prompt="Mapel apa yang paling perlu dinaikkan di Semester 5 dan bagaimana strategi belajar TKA-nya?" class="ai-quick-btn px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 text-[11px] text-cyan-200 font-medium transition-colors">Strategi Sem 5 & TKA</button>
+          </div>
+
+          <div id="aiChatMessages" class="flex-1 p-4 space-y-3 overflow-y-auto text-xs sm:text-sm"></div>
+
+          <form id="aiChatForm" class="p-3 bg-slate-900/80 border-t border-slate-700/60 flex gap-2">
+            <input id="aiChatInput" type="text" placeholder="Tanya strategi jurusan, SNBP, rapor, atau TKA..." class="flex-1 px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-slate-950/80 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="aiSendBtn" type="submit" class="px-4 py-2 rounded-xl accent-btn text-white text-xs font-bold flex items-center gap-1.5 shrink-0">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i> Kirim
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: TARGET & ROADMAP ==================== -->
+    <section id="view-roadmap" class="view-section hidden fade-in space-y-5">
+      <div class="glass-panel rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="hidden sm:flex items-center gap-1.5 mr-1">
+            <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+          </div>
+          <div>
+            <h2 class="text-xl font-extrabold text-white tracking-tight">Target & Roadmap Kehidupan</h2>
+            <p class="text-xs text-slate-400">Peta perjalanan kuliah, karir, dan pencapaian jangka panjang dengan milestone interaktif.</p>
+          </div>
+        </div>
+        <button id="openAddGoalModalBtn" type="button" class="px-4 py-2 rounded-xl accent-btn text-white text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto">
+          <i data-lucide="plus" class="w-4 h-4"></i> Tambah Target
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-goal-filter="all" class="goal-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold accent-btn text-white">Semua</button>
+        <button type="button" data-goal-filter="Kuliah" class="goal-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white">Persiapan Kuliah</button>
+        <button type="button" data-goal-filter="Karir" class="goal-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white">Karir & Skill</button>
+        <button type="button" data-goal-filter="Pribadi" class="goal-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white">Pencapaian Pribadi</button>
+      </div>
+
+      <div id="goalsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- ==================== VIEW 5: SUPABASE & BACKUP ==================== -->
+    <section id="view-supabase" class="view-section hidden fade-in space-y-5">
+      <div class="glass-panel rounded-2xl px-5 py-4 flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-1.5 mr-1">
+          <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+          <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+          <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+        </div>
+        <div>
+          <h2 class="text-xl font-extrabold text-white tracking-tight">Cloud Core: Supabase & Backup</h2>
+          <p class="text-xs text-slate-400">Sinkronisasi database cloud real-time untuk seluruh data rapor dan roadmap Fathur OS.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-white text-base flex items-center gap-2">
+              <i data-lucide="plug-zap" class="w-4 h-4 text-emerald-400"></i>
+              <span>Konfigurasi Supabase</span>
+            </h3>
+            <span id="supaConnBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">Belum diuji</span>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label for="supaUrlInput" class="block text-xs font-semibold text-slate-400 mb-1">SUPABASE_URL</label>
+              <input id="supaUrlInput" type="url" placeholder="https://your-project-id.supabase.co" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-950/70 border border-slate-700 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono-code" />
+            </div>
+            <div>
+              <label for="supaKeyInput" class="block text-xs font-semibold text-slate-400 mb-1">SUPABASE_PUBLISHABLE_KEY</label>
+              <input id="supaKeyInput" type="password" placeholder="sb_publishable_... atau anon key" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-950/70 border border-slate-700 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono-code" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="saveSupaConfigBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-bold transition-colors">Simpan & Uji</button>
+            <button id="pushSupaBtn" type="button" class="px-3.5 py-2 rounded-xl accent-btn text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> Push ke Cloud
+            </button>
+            <button id="pullSupaBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> Pull dari Cloud
+            </button>
+          </div>
+
+          <div id="supaLogBox" class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-emerald-300 font-mono-code leading-relaxed">
+            [SYSTEM] Masukkan SUPABASE_URL & Key lalu klik "Simpan & Uji"...
+          </div>
+
+          <div class="pt-4 border-t border-slate-800 space-y-2.5">
+            <h4 class="font-bold text-slate-200 text-sm">Backup Lokal (JSON)</h4>
+            <div class="flex flex-wrap gap-2">
+              <button id="exportJsonBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Ekspor JSON
+              </button>
+              <label class="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Impor JSON
+                <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 glass-card rounded-2xl p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-white text-base flex items-center gap-2">
+              <i data-lucide="terminal" class="w-4 h-4 text-indigo-400"></i>
+              <span>SQL Setup Tabel Supabase</span>
+            </h3>
+            <button id="copySqlBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-bold flex items-center gap-1.5 transition-colors">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin SQL
+            </button>
+          </div>
+          <p class="text-xs text-slate-400 mb-3">Jalankan script ini sekali di <strong class="text-slate-200">Supabase Dashboard → SQL Editor</strong> (juga tersedia di <code class="text-slate-300">supabase/schema.sql</code>).</p>
+          <pre id="sqlSchemaPre" class="flex-1 p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 text-emerald-300 text-[11px] sm:text-xs font-mono-code overflow-x-auto leading-relaxed">-- Tabel tunggal terstruktur untuk sinkronisasi Fathur Life OS
+create table if not exists public.fathur_life_os (
+  id text primary key default 'fathur_main',
+  subjects jsonb not null default '[]'::jsonb,
+  grades jsonb not null default '{}'::jsonb,
+  goals jsonb not null default '[]'::jsonb,
+  settings jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.fathur_life_os enable row level security;
+
+create policy "Allow anon read/write fathur_life_os"
+  on public.fathur_life_os
+  for all
+  to anon, authenticated
+  using (true)
+  with check (true);</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FLOATING GLASSMORPHIC OS DOCK ==================== -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 glass-panel rounded-2xl px-2.5 py-2 border border-slate-600/50 shadow-2xl flex items-center gap-1.5 sm:gap-2">
+    <button type="button" data-view="dashboard" class="dock-btn dock-item whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/80 flex items-center gap-2 text-xs font-bold">
+      <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+      <span class="hidden sm:inline">Command</span>
+    </button>
+    <button type="button" data-view="rapor" class="dock-btn dock-item whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/80 flex items-center gap-2 text-xs font-bold">
+      <i data-lucide="book-open-check" class="w-4 h-4"></i>
+      <span class="hidden sm:inline">Rapor</span>
+    </button>
+    <button type="button" data-view="analisis" class="dock-btn dock-item whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/80 flex items-center gap-2 text-xs font-bold">
+      <i data-lucide="radar" class="w-4 h-4"></i>
+      <span class="hidden sm:inline">Analisis</span>
+    </button>
+    <button type="button" data-view="advisor" class="dock-btn dock-item whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/80 flex items-center gap-2 text-xs font-bold">
+      <i data-lucide="bot" class="w-4 h-4"></i>
+      <span class="hidden sm:inline">AI & Jurusan</span>
+    </button>
+    <button type="button" data-view="roadmap" class="dock-btn dock-item whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/80 flex items-center gap-2 text-xs font-bold">
+      <i data-lucide="compass" class="w-4 h-4"></i>
+      <span class="hidden sm:inline">Roadmap</span>
+    </button>
+    <div class="w-px h-6 bg-slate-700/80 mx-0.5"></div>
+    <button type="button" data-view="supabase" class="dock-btn dock-item whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/80 flex items-center gap-2 text-xs font-bold">
+      <i data-lucide="database" class="w-4 h-4"></i>
+      <span class="hidden sm:inline">Cloud</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL: SPOTLIGHT OS (CTRL+K) ==================== -->
+  <div id="spotlightModal" class="fixed inset-0 bg-black/65 backdrop-blur-sm z-50 hidden flex items-start justify-center pt-20 p-4">
+    <div class="glass-panel rounded-2xl max-w-lg w-full border border-slate-600/60 shadow-2xl overflow-hidden fade-in">
+      <div class="flex items-center gap-3 px-4 py-3 border-b border-slate-700/70">
+        <i data-lucide="search" class="w-4 h-4 text-indigo-400"></i>
+        <input id="spotlightInput" type="text" placeholder="Ketik perintah: rapor, peminatan, simulasi, roadmap, supabase..." class="flex-1 bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none" />
+        <button id="closeSpotlightBtn" type="button" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400 hover:text-white">ESC</button>
+      </div>
+      <div id="spotlightResults" class="p-2 max-h-72 overflow-y-auto space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TAMBAH / EDIT MAPEL ==================== -->
+  <div id="subjectModal" class="fixed inset-0 bg-black/65 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-5 border border-slate-600/60 shadow-2xl space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 id="subjectModalTitle" class="font-bold text-white text-base">Tambah Mata Pelajaran</h3>
+        <button id="closeSubjectModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="subjectForm" class="space-y-3.5">
+        <input id="editSubjectId" type="hidden" />
+        <div>
+          <label for="subjectNameInput" class="block text-xs font-semibold text-slate-300 mb-1">Nama Mata Pelajaran</label>
+          <input id="subjectNameInput" type="text" required placeholder="Contoh: Informatika, Fisika, Ekonomi..." class="w-full px-3 py-2 text-sm rounded-xl bg-slate-950/70 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="subjectCategorySelect" class="block text-xs font-semibold text-slate-300 mb-1">Kategori</label>
+          <select id="subjectCategorySelect" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-950/80 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="umum">Mapel Umum (Aktif Semester 1–5)</option>
+            <option value="peminatan">Mapel Peminatan / Pilihan (Aktif Semester 3–5)</option>
+          </select>
+        </div>
+        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 cursor-pointer">
+          <input id="subjectSupportingCheck" type="checkbox" class="w-4 h-4 rounded accent-amber-500" />
+          <div>
+            <p class="text-xs font-bold text-amber-200">Tandai sebagai Mapel Pendukung Seleksi (★)</p>
+            <p class="text-[11px] text-amber-300/80">Masuk ke bobot khusus simulasi seleksi kuliah.</p>
+          </div>
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="cancelSubjectModalBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300 hover:bg-slate-700">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl accent-btn text-white text-xs font-bold">Simpan Mapel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TAMBAH TARGET ROADMAP ==================== -->
+  <div id="goalModal" class="fixed inset-0 bg-black/65 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-5 border border-slate-600/60 shadow-2xl space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-white text-base">Tambah Target Roadmap</h3>
+        <button id="closeGoalModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="goalForm" class="space-y-3.5">
+        <div>
+          <label for="goalTitleInput" class="block text-xs font-semibold text-slate-300 mb-1">Judul Target</label>
+          <input id="goalTitleInput" type="text" required placeholder="Contoh: Lolos Seleksi PTN Impian" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-950/70 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="goalCategorySelect" class="block text-xs font-semibold text-slate-300 mb-1">Kategori</label>
+            <select id="goalCategorySelect" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-950/80 border border-slate-700 text-white">
+              <option value="Kuliah">Persiapan Kuliah</option>
+              <option value="Karir">Karir & Skill</option>
+              <option value="Pribadi">Pencapaian Pribadi</option>
+            </select>
+          </div>
+          <div>
+            <label for="goalTimelineInput" class="block text-xs font-semibold text-slate-300 mb-1">Target Waktu</label>
+            <input id="goalTimelineInput" type="text" required placeholder="Misal: Mei 2027" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-950/70 border border-slate-700 text-white" />
+          </div>
+        </div>
+        <div>
+          <label for="goalMilestonesInput" class="block text-xs font-semibold text-slate-300 mb-1">Milestone (1 per baris)</label>
+          <textarea id="goalMilestonesInput" rows="3" placeholder="Finalisasi nilai rapor S1–S5&#10;Latihan soal rutin&#10;Rilis portofolio web" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-950/70 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="cancelGoalModalBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300 hover:bg-slate-700">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl accent-btn text-white text-xs font-bold">Simpan Target</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: KONFIRMASI ==================== -->
+  <div id="confirmModal" class="fixed inset-0 bg-black/65 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-sm w-full p-5 border border-slate-600/60 shadow-2xl space-y-4 fade-in">
+      <h3 id="confirmModalTitle" class="font-bold text-white text-base">Konfirmasi</h3>
+      <p id="confirmModalMsg" class="text-sm text-slate-300"></p>
+      <div class="flex justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300 hover:bg-slate-700">Batal</button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-20 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- Modular ES Entry Point -->
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

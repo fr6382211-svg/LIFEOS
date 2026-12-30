@@ -1,0 +1,16 @@
+# Environment & local secrets
+.env
+.env.local
+.env.*.local
+js/config.local.js
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Logs & temporary files
+*.log
+node_modules/
