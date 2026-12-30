@@ -11,14 +11,12 @@ import {
   escapeHtml
 } from './utils.js';
 import { calcMajorMatches } from './views/advisor.js';
-import { getCampusBenchmarkForMajor } from './campusData.js?v=3.1';
+import { getCampusBenchmarkForMajor } from './campusData.js?v=3.2';
 
 export function printAcademicReport() {
   const m = calcOverallMetrics(0);
   const tka = calcTkaStats();
   const majors = calcMajorMatches().slice(0, 5);
-  const topMajor = majors[0];
-  const campusBench = getCampusBenchmarkForMajor(topMajor?.id || 'man');
   const nowStr = new Date().toLocaleDateString('id-ID', {
     weekday: 'long',
     day: 'numeric',
@@ -172,8 +170,56 @@ export function printAcademicReport() {
       )
       .join('');
 
-  const ptnRows = renderCampusRows(campusBench.ptn);
-  const ptsRows = renderCampusRows(campusBench.pts);
+  const allMajorCampusSections = majors
+    .map((mj, idx) => {
+      const bench = getCampusBenchmarkForMajor(mj.id);
+      return `
+      <div class="sec-head" style="break-before: page;">
+        <span class="sec-num">${5 + idx}</span>
+        <h2 class="sec-title">Pemetaan Kampus #${idx + 1}: ${escapeHtml(mj.name)} (Kecocokan ${mj.matchScore}%)</h2>
+        <div class="sec-line"></div>
+      </div>
+      <p class="muted" style="margin: -4px 2px 8px; color: #334155;">Diurutkan dari peluang paling sesuai dengan nilaimu (<strong>Rata-rata Rapor ${fmt(m.overallAvg)}</strong> · <strong>Indeks SNBP ${fmt(m.weightedIndex)}</strong>).</p>
+
+      <div style="font-size:10.5px;font-weight:800;color:#4338ca;margin:8px 0 4px;text-transform:uppercase;letter-spacing:0.4px;">Top 10 Kampus Negeri (PTN)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="center">No</th>
+              <th>Perguruan Tinggi Negeri (PTN)</th>
+              <th class="center">Tampung</th>
+              <th class="center">Peminat</th>
+              <th class="center">Rasio</th>
+              <th class="center">Est. Rapor</th>
+              <th class="center">Est. UTBK</th>
+              <th class="center">Peluangmu</th>
+            </tr>
+          </thead>
+          <tbody>${renderCampusRows(bench.ptn)}</tbody>
+        </table>
+      </div>
+
+      <div style="font-size:10.5px;font-weight:800;color:#a21caf;margin:12px 0 4px;text-transform:uppercase;letter-spacing:0.4px;">Top 10 Kampus Swasta (PTS)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="center">No</th>
+              <th>Perguruan Tinggi Swasta (PTS)</th>
+              <th class="center">Kuota</th>
+              <th class="center">Peminat</th>
+              <th class="center">Rasio</th>
+              <th class="center">Est. Rapor</th>
+              <th class="center">Jalur / UTBK</th>
+              <th class="center">Peluangmu</th>
+            </tr>
+          </thead>
+          <tbody>${renderCampusRows(bench.pts)}</tbody>
+        </table>
+      </div>`;
+    })
+    .join('');
 
   const win = window.open('', '_blank', 'width=980,height=800');
   if (!win) {
@@ -567,53 +613,8 @@ export function printAcademicReport() {
       </table>
     </div>
 
-    <div class="sec-head" style="break-before: page;">
-      <span class="sec-num">5</span>
-      <h2 class="sec-title">Top 10 Kampus Negeri (PTN) Sesuai Nilaimu — ${escapeHtml(campusBench.label)}</h2>
-      <div class="sec-line"></div>
-    </div>
-    <p class="muted" style="margin: -4px 2px 8px; color: #334155;">Diurutkan dari peluang paling sesuai dengan nilaimu saat ini (<strong>Rata-rata Rapor ${fmt(m.overallAvg)}</strong> · <strong>Indeks SNBP ${fmt(m.weightedIndex)}</strong>).</p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th class="center">No</th>
-            <th>Perguruan Tinggi Negeri (PTN)</th>
-            <th class="center">Tampung</th>
-            <th class="center">Peminat</th>
-            <th class="center">Rasio</th>
-            <th class="center">Est. Rapor</th>
-            <th class="center">Est. UTBK</th>
-            <th class="center">Peluangmu</th>
-          </tr>
-        </thead>
-        <tbody>${ptnRows}</tbody>
-      </table>
-    </div>
-
-    <div class="sec-head">
-      <span class="sec-num">6</span>
-      <h2 class="sec-title">Top 10 Kampus Swasta (PTS) Sesuai Nilaimu — ${escapeHtml(campusBench.label)}</h2>
-      <div class="sec-line"></div>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th class="center">No</th>
-            <th>Perguruan Tinggi Swasta (PTS)</th>
-            <th class="center">Kuota</th>
-            <th class="center">Peminat</th>
-            <th class="center">Rasio</th>
-            <th class="center">Est. Rapor</th>
-            <th class="center">Jalur / UTBK</th>
-            <th class="center">Peluangmu</th>
-          </tr>
-        </thead>
-        <tbody>${ptsRows}</tbody>
-      </table>
-    </div>
-    <p class="muted" style="margin: 4px 2px 0;">* Sumber acuan daya tampung & tren peminat PTN: <strong>SIDATA SNPMB BPPP (snpmb.bppp.kemdikbud.go.id)</strong> jalur SNBP. Karena SNPMB & PTN secara resmi tidak mempublikasikan nilai rapor minimum (passing grade), kisaran rapor/UTBK di atas merupakan rentang referensi pelamar lolos tahun sebelumnya. Selalu cek kuota final tahun berjalan di portal resmi SNPMB & PMB masing-masing kampus.</p>
+    ${allMajorCampusSections}
+    <p class="muted" style="margin: 8px 2px 0;">* Sumber acuan daya tampung & tren peminat PTN: <strong>SIDATA SNPMB BPPP (snpmb.bppp.kemdikbud.go.id)</strong> jalur SNBP. Karena SNPMB & PTN secara resmi tidak mempublikasikan nilai rapor minimum (passing grade), kisaran rapor/UTBK di atas merupakan rentang referensi pelamar lolos tahun sebelumnya. Selalu cek kuota final tahun berjalan di portal resmi SNPMB & PMB masing-masing kampus.</p>
 
     <div class="footer">
       <span>Fathur Life OS v2.0 — Personal Operating System</span>
